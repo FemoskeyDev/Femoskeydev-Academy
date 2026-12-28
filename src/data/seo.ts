@@ -37,8 +37,18 @@ export const livePages: Record<string, PageSeo> = {
     ...studioImage,
   },
   '/work': {
-    title: 'Work: Product Design Case Studies | Femoskeydev',
+    title: 'Portfolio: Product Design & Branding Work | Femoskeydev',
     description: 'Case studies from Femoskeydev: the Nine Lines brand identity, Paymita bill payments, Liziwaride ride hailing and SaveCircle group savings, from research and UX to UI, brand and build.',
+    ...studioImage,
+  },
+  '/about': {
+    title: 'About: A Product Design & Development Studio | Femoskeydev',
+    description: 'We design it, then we build it. Meet Femoskeydev, a small product design and development studio behind Nine Lines, Liziwaride, Paymita and SaveCircle.',
+    ...studioImage,
+  },
+  '/contact': {
+    title: 'Contact: Tell Us What You’re Building | Femoskeydev',
+    description: 'Start a project with Femoskeydev. Send us a message about your app, website or brand, or book a call at a time that suits you.',
     ...studioImage,
   },
   '/work/paymita': {
@@ -73,9 +83,9 @@ export const livePages: Record<string, PageSeo> = {
 
 /** Routes that render the Coming soon page until they launch, with the name shown on it. */
 export const comingSoonPages = [
-  ['services', 'Services'], ['studio', 'About'], ['contact', 'Contact'], ['academy', 'The Academy'],
+  ['academy', 'The Academy'],
   ['learning-paths/*', 'Learning paths'], ['learning-paths', 'Learning paths'], ['mentorship', 'Mentorship'],
-  ['community', 'Community'], ['about', 'About'],
+  ['community', 'Community'],
 ] as const
 
 const comingSoonSeo = (name: string): PageSeo => ({

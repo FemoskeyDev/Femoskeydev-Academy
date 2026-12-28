@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { siteConfig } from '../../data/siteConfig'
 import { Button } from '../ui/Button'
 import { ComingSoon } from '../ui/ComingSoon'
 import styles from './SiteHeader.module.css'
@@ -65,9 +64,8 @@ function Header() {
           setMoreOpen(false)
         }} aria-label={open ? 'Close menu' : 'Open menu'}><span className={styles.burger} aria-hidden="true"><span /><span /></span></button>
         <nav id="site-navigation" aria-label="Main navigation" className={`${styles.navigation} ${open ? styles.open : ''}`}>
-            <ComingSoon>Services</ComingSoon>
-            <NavLink to="/work" onPointerEnter={() => setMoreOpen(false)} onClick={closeMenus}>Case Studies</NavLink>
-            <ComingSoon>About</ComingSoon>
+            <NavLink to="/work" onPointerEnter={() => setMoreOpen(false)} onClick={closeMenus}>Portfolio</NavLink>
+            <NavLink to="/about" onPointerEnter={() => setMoreOpen(false)} onClick={closeMenus}>About</NavLink>
             <div className={styles.more} onPointerEnter={event => {
               if (event.pointerType === 'mouse' && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
                 cancelClose()
@@ -97,7 +95,7 @@ function Header() {
                 </div>
               </div>
             </div>
-            <Button href={siteConfig.bookingUrl} target="_blank" rel="noreferrer" onClick={closeMenus} onPointerEnter={() => setMoreOpen(false)}>Contact us</Button>
+            <Button to="/contact" onClick={closeMenus} onPointerEnter={() => setMoreOpen(false)}>Contact us</Button>
         </nav>
       </div>
     </header>

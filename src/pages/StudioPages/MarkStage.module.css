@@ -1,0 +1,28 @@
+.stage { --lean-x:0; --lean-y:0; position:relative; height:clamp(420px,43vw,620px); overflow:hidden; border-radius:16px; container-type:inline-size; perspective:1400px; transition:background-color 1100ms cubic-bezier(.32,.72,0,1); }
+
+/* The mark turns over like a coin: the old material folds away, the next one unfolds in its place. */
+.mark { position:absolute; top:50%; left:50%; width:clamp(220px,30cqw,390px); aspect-ratio:1; transform:translate(-50%,-50%) scale(.6); opacity:0; transform-style:preserve-3d; transition:transform 1200ms cubic-bezier(.16,1,.3,1), opacity 400ms ease; }
+.stage[data-arrived] .mark { opacity:1; transform:translate(-50%,-50%) rotateY(calc(var(--lean-x) * 26deg)) rotateX(calc(var(--lean-y) * -20deg)); }
+.mark img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; backface-visibility:hidden; filter:drop-shadow(0 34px 34px rgba(21,21,21,.16)); }
+.mark img[data-state='waiting'] { visibility:hidden; transform:rotateY(-90deg) scale(.9); }
+.mark img[data-state='leaving'] { transform:rotateY(90deg) scale(.9); visibility:hidden; transition:transform 380ms cubic-bezier(.55,0,.8,.4), visibility 0s linear 380ms; }
+.mark img[data-state='front'] { transform:none; transition:transform 1000ms cubic-bezier(.16,1,.3,1) 360ms, visibility 0s linear 360ms; }
+
+/* Three nested moves, so they never fight: the burst and lean here, the slow float inside. */
+.tool { position:absolute; top:50%; left:50%; width:calc(var(--size) * 1cqw); opacity:0; transform:translate(-50%,-50%) scale(.2); transition:top 1300ms cubic-bezier(.16,1,.3,1), left 1300ms cubic-bezier(.16,1,.3,1), transform 1300ms cubic-bezier(.16,1,.3,1), opacity 300ms ease; transition-delay:calc(180ms + var(--i) * 55ms); }
+.stage[data-arrived] .tool { top:var(--y); left:var(--x); opacity:1; transform:translate(-50%,-50%); }
+.tool>span { display:block; transform:translate(calc(var(--lean-x) * -2 * var(--depth)), calc(var(--lean-y) * -2 * var(--depth))); }
+.tool img { display:block; width:100%; height:auto; filter:drop-shadow(0 18px 18px rgba(21,21,21,.12)); animation:float calc(6s + var(--i) * .7s) ease-in-out calc(var(--i) * -1.9s) infinite alternate; }
+.stage[data-paused] .tool img { animation-play-state:paused; }
+@keyframes float { from { transform:translateY(-9px) rotate(calc(var(--turn) * -.5)); } to { transform:translateY(9px) rotate(calc(var(--turn) * .5)); } }
+
+@media (max-width:600px) {
+  .stage { height:440px; }
+  .mark { width:200px; }
+  .tool { width:calc(var(--size) * 1.75cqw); }
+  .stage[data-arrived] .tool { top:var(--phone-y); left:var(--phone-x); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .stage,.mark,.mark img[data-state],.tool { transition:none; }
+  .tool img { animation:none; }
+}

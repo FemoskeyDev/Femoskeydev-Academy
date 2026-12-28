@@ -9,7 +9,7 @@ export const siteConfig = {
     primaryAction: 'Explore Learning Paths',
     secondaryAction: 'Join the Community',
   },
-  /** Where every Contact link goes: the studio's Cal.com booking page. */
+  /** Where every Book a call link goes: the studio's Cal.com booking page. */
   bookingUrl: 'https://cal.com/femoskeydev',
   studioContactUrl: '',
   contactUrl: '',

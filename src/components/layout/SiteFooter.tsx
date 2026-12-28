@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import { InstagramLogoIcon, LinkedInLogoIcon, TwitterLogoIcon } from '@radix-ui/react-icons'
-import { siteConfig } from '../../data/siteConfig'
 import { socialLinks } from '../../data/socialLinks'
 import { Arrow } from '../ui/Arrow'
 import { ComingSoon } from '../ui/ComingSoon'
@@ -9,7 +8,7 @@ import styles from './SiteFooter.module.css'
 const asset = (file: string) => `/images/portfolio/${file}`
 
 // Pages that aren't live yet show a "Coming soon" tooltip instead of linking.
-const comingSoon = ['Services', 'About', 'Academy']
+const comingSoon = ['Academy']
 const arrow = <Arrow className={styles.arrow} />
 const socialIcons = { X: TwitterLogoIcon, Instagram: InstagramLogoIcon, LinkedIn: LinkedInLogoIcon }
 
@@ -22,9 +21,10 @@ export function SiteFooter() {
       <nav aria-label="Footer navigation" className={styles.column}>
         <h2>Navigation</h2>
         <Link to="/">Home {arrow}</Link>
-        <Link to="/work">Case Studies {arrow}</Link>
+        <Link to="/work">Portfolio {arrow}</Link>
+        <Link to="/about">About {arrow}</Link>
         {comingSoon.map(label => <ComingSoon key={label} placement="above">{label}</ComingSoon>)}
-        <a href={siteConfig.bookingUrl} target="_blank" rel="noreferrer">Contact {arrow}</a>
+        <Link to="/contact">Contact {arrow}</Link>
       </nav>
       <div className={styles.column} role="group" aria-labelledby="footer-social">
         <h2 id="footer-social">Social</h2>

@@ -1,0 +1,18 @@
+.band { width:min(100% - 2 * var(--page-margin), var(--content-max)); margin-inline:auto; }
+/* White, isolated and clipped: the headline is white in "difference", so it reads black here and flips over the work. */
+.stage { position:relative; display:grid; place-items:center; height:clamp(440px,48vw,680px); overflow:hidden; border-radius:16px; background:#fff; isolation:isolate; container-type:size; }
+/* preserve-3d sorts the pieces by distance, so nearer work passes in front. */
+.flight { position:absolute; inset:0; perspective:900px; perspective-origin:50% 50%; transform-style:preserve-3d; }
+.piece { --flight:15s; position:absolute; top:50%; left:50%; width:34cqw; overflow:hidden; border-radius:12px; opacity:0; animation:fly var(--flight) linear calc(var(--flight) / var(--n) * var(--i) * -1) infinite; will-change:transform,opacity; }
+.piece img { display:block; width:100%; height:100%; object-fit:cover; }
+.flight[data-paused] .piece { animation-play-state:paused; }
+@keyframes fly {
+  0% { opacity:0; transform:translate(-50%,-50%) translate3d(calc(var(--x) * .8), calc(var(--y) * .8), -3600px) rotateZ(calc(var(--turn) * -1)); }
+  14% { opacity:1; }
+  88% { opacity:1; }
+  100% { opacity:0; transform:translate(-50%,-50%) translate3d(calc(var(--x) * 1.15), calc(var(--y) * 1.15), 560px) rotateZ(var(--turn)); }
+}
+.stage .title { position:relative; margin:0; text-align:center; font-size:clamp(46px,8.6vw,124px); line-height:.94; color:#fff; mix-blend-mode:difference; pointer-events:none; }
+@media (max-width:600px) { .stage { height:460px; } .piece { width:62cqw; } }
+/* Still: each piece rests at its own distance. */
+@media (prefers-reduced-motion:reduce) { .piece { animation:none; opacity:1; transform:translate(-50%,-50%) translate3d(calc(var(--x) * 1.6), calc(var(--y) * 1.6), calc(-2000px + var(--i) * 170px)) rotateZ(var(--turn)); } }

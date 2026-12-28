@@ -1,3 +1,4 @@
+import { Navigate } from 'react-router-dom'
 import { SiteLayout } from '../components/layout/SiteLayout'
 import { WorkPage } from '../pages/StudioPages/StudioPages'
 import { ComingSoonPage } from '../pages/ComingSoonPage/ComingSoonPage'
@@ -13,12 +14,15 @@ const page = <T,>(load: () => Promise<T>, pick: (module: T) => React.ComponentTy
 export const routeConfig = [{ path: '/', element: <SiteLayout/>, children: [
   { index: true, element: <PortfolioLanding/> },
   { path: 'work', element: <WorkPage/> },
+  { path: 'about', lazy: page(() => import('../pages/StudioPages/AboutStudio'), m => m.AboutStudio) },
+  { path: 'studio', element: <Navigate to="/about" replace/> },
+  { path: 'contact', lazy: page(() => import('../pages/StudioPages/ContactPage'), m => m.StudioContactPage) },
   // Case studies are split into their own chunks.
   { path: 'work/liziwaride', lazy: page(() => import('../pages/CaseStudies/LiziwarideCaseStudy'), m => m.LiziwarideCaseStudy) },
   { path: 'work/paymita', lazy: page(() => import('../pages/CaseStudies/PaymitaCaseStudy'), m => m.PaymitaCaseStudy) },
   { path: 'work/savecircle', lazy: page(() => import('../pages/CaseStudies/SaveCircleCaseStudy'), m => m.SaveCircleCaseStudy) },
   { path: 'work/ninelines', lazy: page(() => import('../pages/CaseStudies/NineLinesCaseStudy'), m => m.NineLinesCaseStudy) },
-  // Only the portfolio, the work page and the case studies are live; every other page shows Coming soon.
+  // Every other page shows Coming soon.
   ...comingSoonPages.map(([path, title]) => ({ path, element: <ComingSoonPage title={title}/> })),
   ...(import.meta.env.DEV ? [{
     path: 'version-control',
