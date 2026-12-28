@@ -3,22 +3,24 @@ import { useReducedMotion } from '../../hooks/useReducedMotion'
 import type { Scene } from './markStagePhysics'
 import styles from './MarkStage.module.css'
 
-const HOLD_MS = 5200
+const HOLD_MS = 6000
 const asset = (file: string) => `/images/about/${file}.webp`
 
-/** The studio mark in each of its 3D materials, the stage colour that sets it off, and its outline (percentages). */
+/** The studio mark in each of its 3D materials, with the stage colour that sets it off. All four pictures share one
+ *  outline, so changing material never disturbs the pile. */
 const looks = [
-  { mark: 'mark-violet', tint: '#c8fdce', outline: [[1, 96], [2, 15], [5, 6], [16, 0], [85, 0], [95, 6], [99, 21], [98, 99]] },
-  { mark: 'mark-mint', tint: '#dfe7ff', outline: [[2, 89], [9, 16], [12, 8], [23, 0], [85, 0], [95, 6], [98, 17], [91, 99]] },
-  { mark: 'mark-ink', tint: '#fffacf', outline: [[1, 82], [0, 78], [19, 20], [31, 11], [87, 11], [98, 17], [100, 25], [88, 89]] },
-  { mark: 'mark-glass', tint: '#ffd5bf', outline: [[1, 18], [3, 9], [17, 0], [79, 0], [90, 9], [92, 16], [98, 90], [10, 100], [7, 97]] },
+  { mark: 'stage-violet', tint: '#c8fdce' },
+  { mark: 'stage-mint', tint: '#dfe7ff' },
+  { mark: 'stage-ink', tint: '#fffacf' },
+  { mark: 'stage-glass', tint: '#ffd5bf' },
 ]
+const markOutline = [[0, 15], [3, 5], [13, 0], [87, 0], [97, 5], [100, 15], [100, 100], [0, 100]]
 
 /** The tools of the trade that fall around the mark. `size` is a percentage of the stage; `x`/`y` (and `phone`) place
  *  them in the still version. */
 const tools = [
   { name: 'cursor', x: 15, y: 27, phone: [18, 17], size: 12, outline: [[12, 1], [22, 5], [99, 59], [74, 94], [50, 100], [0, 84], [0, 81]] },
-  { name: 'ring', x: 25, y: 74, phone: [22, 84], size: 14, outline: [[0, 49], [7, 26], [19, 12], [41, 1], [62, 1], [90, 19], [99, 39], [97, 66], [86, 83], [58, 99], [32, 98], [6, 76]] },
+  { name: 'ring', x: 25, y: 74, phone: [22, 84], size: 14, outline: 'round' as const },
   { name: 'code', x: 84, y: 30, phone: [84, 26], size: 15, outline: [[28, 96], [1, 52], [1, 43], [27, 13], [61, 0], [67, 4], [99, 48], [98, 58], [69, 89], [37, 100]] },
   { name: 'arrow', x: 72, y: 79, phone: [74, 86], size: 11.5, outline: [[0, 88], [10, 9], [20, 0], [85, 0], [94, 9], [100, 67], [92, 78], [16, 99], [2, 95]] },
   { name: 'chat', x: 90, y: 72, phone: [86, 66], size: 12, outline: [[30, 100], [7, 72], [2, 59], [0, 21], [6, 5], [14, 0], [82, 0], [93, 6], [97, 15], [99, 61], [91, 72]] },
@@ -27,10 +29,9 @@ const tools = [
 ]
 
 /** The About page's opening screen, edge to edge: our 3D mark and the tools of the trade drop past the headline
- *  (`children`) and pile up. A mouse knocks them about; a mouse, or a finger held for a moment, can lift one, throw it
- *  and let it fall. Every few seconds, and each time it is
- *  picked up, the mark turns over into its next material and the stage changes colour with it. It runs only while on
- *  screen; reduced motion shows one still composition. */
+ *  (`children`) and pile up. A mouse stirs them; a mouse, or a finger held for a moment, can lift one, throw it
+ *  and let it fall. Every few seconds the mark turns over into its next material and the stage changes colour with it.
+ *  It runs only while on screen; reduced motion shows one still composition. */
 export function MarkStage({ children }: { children: ReactNode }) {
   const rootRef = useRef<HTMLDivElement>(null)
   const [look, setLook] = useState(0)
@@ -41,16 +42,13 @@ export function MarkStage({ children }: { children: ReactNode }) {
     const root = rootRef.current
     if (!root || reduced || !('IntersectionObserver' in window)) return
     let scene: Scene | null = null, asked = false, gone = false, visible = false, timer = 0, current = 0
-    const turn = () => {
-      current = (current + 1) % looks.length
-      setLook(current)
-      // The new outline arrives as the next material unfolds.
-      window.setTimeout(() => { if (!gone) scene?.reshape(0, looks[current].outline) }, 380)
-      schedule()
-    }
     const schedule = () => {
       window.clearInterval(timer)
-      timer = window.setInterval(() => { if (!document.hidden && !root.hasAttribute('data-grabbing')) turn() }, HOLD_MS)
+      timer = window.setInterval(() => {
+        if (document.hidden || root.hasAttribute('data-grabbing')) return
+        current = (current + 1) % looks.length
+        setLook(current)
+      }, HOLD_MS)
     }
     const start = async () => {
       asked = true
@@ -62,7 +60,7 @@ export function MarkStage({ children }: { children: ReactNode }) {
         const nodes = [...root.querySelectorAll<HTMLElement>('[data-piece]')], shadows = [...root.querySelectorAll<HTMLElement>('[data-shadow]')]
         setMode('live')
         root.dataset.mode = 'live' // Now, so the pieces are measured at their falling size.
-        scene = createScene(root, nodes.map((node, index) => ({ node, shadow: shadows[index], outline: index ? tools[index - 1].outline : looks[0].outline })), index => { if (index === 0) turn() })
+        scene = createScene(root, nodes.map((node, index) => ({ node, shadow: shadows[index], outline: index ? tools[index - 1].outline : markOutline })))
         if (visible) schedule(); else scene.pause()
       } catch { if (!gone) setMode('still') }
     }
