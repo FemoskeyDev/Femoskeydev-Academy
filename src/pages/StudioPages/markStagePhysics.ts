@@ -19,6 +19,8 @@ export interface Scene {
 const STEP = 1000 / 60
 const WALL = 600
 const MAX_SPEED = 46
+/** How long a finger rests on a piece before it lifts. A swipe is quicker, so it scrolls the page as usual. */
+const TOUCH_HOLD_MS = 130
 const { Bodies, Body, Bounds, Composite, Constraint, Engine, Query, Sleeping, Vector, Vertices } = Matter
 
 /** Drops the pieces into the stage as real objects: they tumble, land and pile up. A mouse nudges whatever it passes
@@ -29,6 +31,7 @@ export function createScene(stage: HTMLElement, pieces: Piece[], onPick: (index:
   let items: { body: Matter.Body; piece: Piece; centre: Matter.Vector }[] = []
   let held: { constraint: Matter.Constraint; index: number; pointer: number } | null = null
   let frame = 0, previous = 0, spare = 0, top = 10, running = true
+  let pending = 0
   let last: { x: number; y: number; time: number } | null = null
 
   const corners = (piece: Piece) => piece.outline.map(([x, y]) => ({ x: x / 100 * piece.node.offsetWidth, y: y / 100 * piece.node.offsetHeight }))
@@ -79,13 +82,13 @@ export function createScene(stage: HTMLElement, pieces: Piece[], onPick: (index:
       Bodies.rectangle(-WALL / 2, 0, WALL, height * 12, solid),
       Bodies.rectangle(width + WALL / 2, 0, WALL, height * 12, solid),
     ])
-    // The first piece is the mark: it lands in the middle first and the tools rain down around it. They start clear
+    // The first piece is the mark: it lands near the middle first and the tools rain down around it. They start clear
     // of each other, or they would push one another aside before anyone sees them.
     items = pieces.map((piece, index) => {
       const points = corners(piece)
       const body = Body.create({ vertices: points, position: Vertices.centre(points), friction: .45, frictionAir: .012, restitution: .34, density: .001, slop: .04, sleepThreshold: 45 })
       const centre = Vertices.centre(points)
-      const lane = index === 0 ? .5 : ((index * 2.62) % 1) * .8 + .1
+      const lane = index === 0 ? .56 : ((index * 2.62) % 1) * .8 + .1
       Body.setPosition(body, { x: lane * width, y: index === 0 ? -piece.node.offsetHeight * .7 : -pieces[0].node.offsetHeight * 1.7 - index * height * .36 })
       Body.setAngle(body, index === 0 ? -.22 : Math.sin(index * 7.3) * .9)
       Body.setAngularVelocity(body, Math.sin(index * 3.1) * .05)
@@ -110,19 +113,23 @@ export function createScene(stage: HTMLElement, pieces: Piece[], onPick: (index:
   }
 
   const down = (event: PointerEvent) => {
+    window.clearTimeout(pending)
     if (held || event.button !== 0) return
     const point = at(event), index = under(point, event)
     if (index < 0) return
-    event.preventDefault()
+    if (event.pointerType === 'mouse') { event.preventDefault(); lift(index, point, event.pointerId) }
+    else pending = window.setTimeout(() => { if (running && !held) lift(index, point, event.pointerId) }, TOUCH_HOLD_MS)
+  }
+  const lift = (index: number, point: Matter.Vector, pointer: number) => {
     const { body, piece } = items[index]
     Sleeping.set(body, false)
     const constraint = Constraint.create({ pointA: point, bodyB: body, pointB: Vector.sub(point, body.position), length: 0, stiffness: .14, damping: .12 })
-    held = { constraint, index, pointer: event.pointerId }
+    held = { constraint, index, pointer }
     Composite.add(engine.world, constraint)
     piece.node.style.zIndex = String(++top)
     piece.node.dataset.held = ''
     stage.dataset.grabbing = ''
-    stage.setPointerCapture?.(event.pointerId)
+    try { stage.setPointerCapture?.(pointer) } catch { /* The finger has already left. */ }
     onPick(index)
     wake()
   }
@@ -154,7 +161,8 @@ export function createScene(stage: HTMLElement, pieces: Piece[], onPick: (index:
     }
     last = { ...point, time }
   }
-  const up = (event: PointerEvent) => { if (held?.pointer === event.pointerId) release() }
+  const up = (event: PointerEvent) => { window.clearTimeout(pending); if (held?.pointer === event.pointerId) release() }
+  const hold = (event: Event) => { if (held && event.cancelable) event.preventDefault() }
   const leave = () => { last = null; delete stage.dataset.over }
 
   stage.addEventListener('pointerdown', down)
@@ -163,7 +171,13 @@ export function createScene(stage: HTMLElement, pieces: Piece[], onPick: (index:
   stage.addEventListener('pointercancel', up)
   stage.addEventListener('lostpointercapture', up)
   stage.addEventListener('pointerleave', leave)
-  const resizer = new ResizeObserver(() => { if (Math.abs(stage.clientWidth - width) > 1 || Math.abs(stage.clientHeight - height) > 1) fill() })
+  stage.addEventListener('touchmove', hold, { passive: false })
+  stage.addEventListener('contextmenu', hold)
+  let settle = 0
+  const resizer = new ResizeObserver(() => {
+    window.clearTimeout(settle)
+    settle = window.setTimeout(() => { if (Math.abs(stage.clientWidth - width) > 1 || Math.abs(stage.clientHeight - height) > 1) fill() }, 180)
+  })
   resizer.observe(stage)
   fill()
 
@@ -184,17 +198,20 @@ export function createScene(stage: HTMLElement, pieces: Piece[], onPick: (index:
       for (const other of items) Sleeping.set(other.body, false)
       wake()
     },
-    pause() { running = false; release(); cancelAnimationFrame(frame); frame = 0; previous = 0 },
+    pause() { running = false; window.clearTimeout(pending); release(); cancelAnimationFrame(frame); frame = 0; previous = 0 },
     resume() { running = true; wake() },
     destroy() {
       this.pause()
       resizer.disconnect()
+      window.clearTimeout(settle)
       stage.removeEventListener('pointerdown', down)
       stage.removeEventListener('pointermove', move)
       stage.removeEventListener('pointerup', up)
       stage.removeEventListener('pointercancel', up)
       stage.removeEventListener('lostpointercapture', up)
       stage.removeEventListener('pointerleave', leave)
+      stage.removeEventListener('touchmove', hold)
+      stage.removeEventListener('contextmenu', hold)
       Composite.clear(engine.world, false)
       Engine.clear(engine)
     },

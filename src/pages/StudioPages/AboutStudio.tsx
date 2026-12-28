@@ -1,9 +1,7 @@
 import { Fragment } from 'react'
-import { LinkedInLogoIcon } from '@radix-ui/react-icons'
 import { Button } from '../../components/ui/Button'
 import { RevealOnScroll } from '../../components/ui/RevealOnScroll'
 import { projects } from '../../data/projects'
-import { people } from '../../data/team'
 import { usePageMeta } from '../../hooks/usePageMeta'
 import { BigIdea } from './BigIdea'
 import { CardMeta } from './CardMeta'
@@ -13,6 +11,7 @@ import { CursorCard } from './CursorCard'
 import { MarkStage } from './MarkStage'
 import { ProjectCover } from './ProjectCover'
 import { Slider } from './Slider'
+import { TeamSwitcher } from './TeamSwitcher'
 import styles from './AboutStudio.module.css'
 
 const figures = [
@@ -24,10 +23,9 @@ const figures = [
 export function AboutStudio() {
   usePageMeta()
   return <div className={styles.page}>
-    <header className={`${styles.wrap} ${styles.intro}`}>
-      <h1>We design it.<br />Then we build it.</h1>
-    </header>
-    <div className={styles.wrap}><MarkStage /></div>
+    <MarkStage>
+      <header className={`${styles.wrap} ${styles.intro}`}><h1>We design it.<br />Then we build it.</h1></header>
+    </MarkStage>
 
     <section className={`${styles.wrap} ${styles.story}`} aria-label="About the studio">
       <p>We’re a product design and development studio. We design brands, apps and websites, then write the code that ships them, so nothing gets lost between the idea and the thing people use.</p>
@@ -47,15 +45,7 @@ export function AboutStudio() {
       <dl className={`${styles.wrap} ${styles.figures}`}>
         {figures.map(figure => <div key={figure.label}><dt>{figure.label}</dt><dd><CountUp value={figure.value} suffix={figure.suffix} /></dd></div>)}
       </dl>
-      <Slider label="team">
-        {people.map(person => <figure key={person.id} className={styles.person}>
-          <img src={`/images/portfolio/team-${person.id}.webp`} alt={`Portrait of ${person.name}`} width="783" height="1045" loading="lazy" draggable="false" />
-          <figcaption>
-            <span><strong>{person.name}</strong>{person.role}</span>
-            {person.linkedin && <a href={person.linkedin} target="_blank" rel="noopener noreferrer" aria-label={`${person.name} on LinkedIn (opens in a new tab)`}><LinkedInLogoIcon width={20} height={20} aria-hidden="true" /></a>}
-          </figcaption>
-        </figure>)}
-      </Slider>
+      <div className={styles.wrap}><TeamSwitcher /></div>
     </section>
 
     <BigIdea />

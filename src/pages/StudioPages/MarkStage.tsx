@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import type { Scene } from './markStagePhysics'
 import styles from './MarkStage.module.css'
@@ -26,11 +26,12 @@ const tools = [
   { name: 'sparkle', x: 70, y: 15, phone: [36, 90], size: 9.5, outline: [[55, 100], [0, 52], [48, 0], [100, 47]] },
 ]
 
-/** The About page's opening: our 3D mark and the tools of the trade drop onto a colour stage and pile up. A mouse
- *  knocks them about; a mouse or finger can lift one, throw it and let it fall. Every few seconds, and each time it is
+/** The About page's opening screen, edge to edge: our 3D mark and the tools of the trade drop past the headline
+ *  (`children`) and pile up. A mouse knocks them about; a mouse, or a finger held for a moment, can lift one, throw it
+ *  and let it fall. Every few seconds, and each time it is
  *  picked up, the mark turns over into its next material and the stage changes colour with it. It runs only while on
  *  screen; reduced motion shows one still composition. */
-export function MarkStage() {
+export function MarkStage({ children }: { children: ReactNode }) {
   const rootRef = useRef<HTMLDivElement>(null)
   const [look, setLook] = useState(0)
   const [mode, setMode] = useState<'waiting' | 'live' | 'still'>('waiting')
@@ -74,8 +75,9 @@ export function MarkStage() {
     return () => { gone = true; observer.disconnect(); window.clearInterval(timer); scene?.destroy() }
   }, [reduced])
 
-  return <div ref={rootRef} className={styles.stage} data-mode={reduced ? 'still' : mode} style={{ backgroundColor: looks[look].tint }}
-    role="img" aria-label="The Femoskeydev mark in 3D, in a pile of design and code tools">
+  return <div ref={rootRef} className={styles.stage} data-mode={reduced ? 'still' : mode} style={{ backgroundColor: looks[look].tint }}>
+    {children}
+    <div className={styles.pieces} role="img" aria-label="The Femoskeydev mark in 3D, in a pile of design and code tools">
     {[0, ...tools].map((_, index) => <span key={index} className={styles.shadow} data-shadow />)}
     <span className={styles.mark} data-piece>
       {looks.map(({ mark }, index) => <img key={mark} src={asset(mark)} alt="" draggable="false"
@@ -84,5 +86,6 @@ export function MarkStage() {
     {tools.map(tool => <span key={tool.name} className={styles.tool} data-piece style={{
       '--x': `${tool.x}%`, '--y': `${tool.y}%`, '--phone-x': `${tool.phone[0]}%`, '--phone-y': `${tool.phone[1]}%`, '--size': tool.size,
     } as CSSProperties}><img src={asset(tool.name)} alt="" draggable="false" /></span>)}
+    </div>
   </div>
 }

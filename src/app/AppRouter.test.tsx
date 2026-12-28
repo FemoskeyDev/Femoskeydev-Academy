@@ -110,7 +110,13 @@ describe('Studio routes', () => {
   it.each(['/about', '/studio'])('shows the About page at %s, with the team and featured work', async path => {
     renderAt(path)
     expect(await screen.findByRole('heading', { level: 1, name: /We design it/ })).toBeInTheDocument()
-    expect(within(screen.getByRole('group', { name: 'team' })).getAllByRole('link', { name: /on LinkedIn/ })).toHaveLength(3)
+    const avatars = within(screen.getByRole('group', { name: 'Choose a team member' })).getAllByRole('button')
+    expect(avatars).toHaveLength(3)
+    expect(avatars[0]).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(avatars[1])
+    expect(avatars[1]).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('img', { name: 'Portrait of Lawal Ayomide' })).toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: 'Portrait of Lawal Oluwafemi' })).not.toBeInTheDocument()
     expect(within(screen.getByRole('group', { name: 'featured work' })).getByRole('link', { name: 'Nine Lines case study' })).toHaveAttribute('href', '/work/ninelines')
   })
   it('shows a helpful not found page for unknown routes', () => {
