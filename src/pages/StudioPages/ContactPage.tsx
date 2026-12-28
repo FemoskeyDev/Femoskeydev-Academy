@@ -54,7 +54,7 @@ export function StudioContactPage() {
     setFirstName(text('name').trim().split(/\s+/)[0])
     setStatus('sending')
     try {
-      await send({ name: text('name'), email: text('email'), message: text('message'), services: data.getAll('services'), start: text('start'), website: text('website') })
+      await send({ name: text('name'), email: text('email'), message: text('message'), services: data.getAll('services'), start: text('start'), updates: data.has('updates'), website: text('website') })
       setStatus('sent')
     } catch {
       setStatus('idle')
@@ -92,7 +92,9 @@ export function StudioContactPage() {
           <div className={styles.chips}>{starts.map(start => <label key={start}><input type="radio" name="start" value={start} /><span>{start}</span></label>)}</div>
         </fieldset>
         <div className={styles.trap} aria-hidden="true"><label>Website<input type="text" name="website" tabIndex={-1} autoComplete="off" /></label></div>
+        <label className={styles.updates}><input type="checkbox" name="updates" /><span>Send me occasional updates from the studio</span></label>
         <button type="submit" className="button button-dark">Send message<Arrow /></button>
+        <p className={styles.note}>We use your details to reply and to follow up on your project.</p>
         <div role="alert">{failed && <p className={styles.failed}>That didn’t go through. Your message is still here, so try again in a moment, or <a href={siteConfig.bookingUrl} target="_blank" rel="noreferrer">book a call</a> instead.</p>}</div>
       </form>
 
