@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { SpeakerLoudIcon, SpeakerOffIcon } from '@radix-ui/react-icons'
-import { siteConfig } from '../../data/siteConfig'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { CursorCard } from './CursorCard'
 import styles from './PortfolioLanding.module.css'
@@ -8,7 +7,7 @@ import styles from './PortfolioLanding.module.css'
 const film = '/images/portfolio/hero-ninelines.mp4'
 const poster = '/images/portfolio/hero-ninelines-poster.webp'
 
-/** The Nine Lines brand identity film (how the mark was made, then the identity in use), linking to our Cal.com booking page with the "Contact us"
+/** The Nine Lines brand identity film (how the mark was made, then the identity in use), linking to the contact page with the "Contact us"
  *  cursor. It settles in on load, then plays muted only while it is on screen; the sound toggle sits beside the link,
  *  not inside it. */
 export function HeroFilm() {
@@ -63,7 +62,7 @@ export function HeroFilm() {
   }
 
   return <div ref={frameRef} className={styles.heroImage}>
-    <CursorCard to={siteConfig.bookingUrl} label="Contact us: book a call on Cal.com (opens in a new tab)" tooltip="Contact us" className={styles.heroLink}>
+    <CursorCard to="/contact" label="Contact us" tooltip="Contact us" className={styles.heroLink}>
       <span className={styles.heroFilm}>
         <img data-flare src={poster} alt="" fetchPriority="high" />
         {!reduced && <video data-flare ref={videoRef} src={film} muted={muted} loop playsInline preload="none" aria-hidden="true" tabIndex={-1}

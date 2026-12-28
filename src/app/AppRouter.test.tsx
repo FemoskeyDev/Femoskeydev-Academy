@@ -21,18 +21,17 @@ describe('Studio routes', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
     expect(toggle).toHaveFocus()
   })
-  it('only links to live pages from the main navigation, and books a call from Contact us', () => {
+  it('only links to live pages from the main navigation', () => {
     renderAt('/')
     const nav = screen.getByRole('navigation', { name: 'Main navigation' })
-    expect([...nav.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual(['/work', booking])
-    expect(within(nav).getByText('Services').closest('[aria-disabled]')).toHaveTextContent('Coming soon')
-    expect(within(nav).getByText('About').closest('[aria-disabled]')).toHaveTextContent('Coming soon')
+    expect([...nav.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual(['/work', '/about', '/contact'])
+    expect(within(nav).queryByText('Services')).not.toBeInTheDocument()
   })
   it('lists the case studies on the work page, with EdgeCore marked as coming soon', async () => {
     renderAt('/')
     expect(screen.getByRole('heading', { level: 1, name: /We build and scale digital.*products.*then some/i })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('navigation', { name: 'Main navigation' }).querySelector('a[href="/work"]')!)
-    await screen.findByRole('heading', { level: 1, name: 'Selected work.' })
+    await screen.findByRole('heading', { level: 1, name: 'Portfolio' })
     expect(screen.getByRole('link', { name: /Liziwaride/ })).toHaveAttribute('href', '/work/liziwaride')
     expect(screen.getByRole('link', { name: /Paymita/ })).toHaveAttribute('href', '/work/paymita')
     expect(screen.getByLabelText('EdgeCore, case study coming soon')).toBeInTheDocument()
@@ -41,7 +40,7 @@ describe('Studio routes', () => {
   })
   it('filters the work page by service', async () => {
     renderAt('/work')
-    await screen.findByRole('heading', { level: 1, name: 'Selected work.' })
+    await screen.findByRole('heading', { level: 1, name: 'Portfolio' })
     const filters = screen.getByRole('group', { name: 'Filter projects' })
     expect(within(filters).getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true')
     fireEvent.click(within(filters).getByRole('button', { name: 'Dashboards' }))
@@ -86,20 +85,39 @@ describe('Studio routes', () => {
     expect(screen.getByRole('heading', { level: 2, name: /Smart Bus/ })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Paymita/ })).toHaveAttribute('href', '/work/paymita')
   })
-  it('links the footer only to live pages and Cal.com, and shows the white logo', () => {
+  it('links the footer only to live pages, and shows the white logo', () => {
     renderAt('/')
     const footer = screen.getByRole('navigation', { name: 'Footer navigation' })
-    expect([...footer.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual(['/', '/work', booking])
-    expect(footer.querySelectorAll('[aria-disabled]')).toHaveLength(3)
+    expect([...footer.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual(['/', '/work', '/about', '/contact'])
+    expect(footer.querySelectorAll('[aria-disabled]')).toHaveLength(1)
     expect(within(footer.closest('footer')!).getByRole('link', { name: 'Femoskeydev home' }).querySelector('img')).toHaveAttribute('src', '/images/portfolio/logo-white.svg')
   })
   it.each([
-    ['/services', 'Services'], ['/studio', 'About'], ['/contact', 'Contact'], ['/academy', 'The Academy'],
+    ['/academy', 'The Academy'],
     ['/mentorship', 'Mentorship'], ['/learning-paths/interfaces', 'Learning paths'],
   ])('shows %s as coming soon', (path, title) => {
     renderAt(path)
     expect(screen.getByRole('heading', { level: 1, name: `${title} is on its way.` })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Book a call/ })).toHaveAttribute('href', booking)
+  })
+  it('sends each homepage service to the contact form, with that service chosen', async () => {
+    renderAt('/')
+    fireEvent.click(within(screen.getByRole('list', { name: 'Our services' })).getByRole('link', { name: /^Branding & Identity/ }))
+    expect(await screen.findByRole('heading', { level: 1, name: /Tell us what/ })).toBeInTheDocument()
+    expect(screen.getByRole('checkbox', { name: 'Branding & Identity' })).toBeChecked()
+    expect(screen.getByRole('checkbox', { name: 'Development' })).not.toBeChecked()
+  })
+  it.each(['/about', '/studio'])('shows the About page at %s, with the team and featured work', async path => {
+    renderAt(path)
+    expect(await screen.findByRole('heading', { level: 1, name: /We design it/ })).toBeInTheDocument()
+    const avatars = within(screen.getByRole('group', { name: 'Choose a team member' })).getAllByRole('button')
+    expect(avatars).toHaveLength(3)
+    expect(avatars[0]).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(avatars[1])
+    expect(avatars[1]).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('img', { name: 'Portrait of Lawal Ayomide' })).toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: 'Portrait of Lawal Oluwafemi' })).not.toBeInTheDocument()
+    expect(within(screen.getByRole('group', { name: 'featured work' })).getByRole('link', { name: 'Nine Lines case study' })).toHaveAttribute('href', '/work/ninelines')
   })
   it('shows a helpful not found page for unknown routes', () => {
     renderAt('/unavailable')

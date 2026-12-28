@@ -1,0 +1,36 @@
+.stage { position:relative; height:max(94svh,600px); overflow:hidden; container-type:inline-size; user-select:none; -webkit-user-select:none; transition:background-color 1100ms cubic-bezier(.32,.72,0,1); }
+.pieces { position:absolute; inset:0; }
+.mark,.tool { position:absolute; top:0; left:0; }
+.stage img { -webkit-user-drag:none; -webkit-touch-callout:none; }
+/* It fits under the headline, however short the window is. */
+.mark { width:clamp(150px,min(21cqw,94svh - 17.5vw - 150px),400px); aspect-ratio:1; perspective:1400px; }
+.tool { width:calc(var(--size) * min(1.3cqw,2.2svh)); }
+.tool img { display:block; width:100%; height:auto; }
+.tool img[src*='ring'] { aspect-ratio:1; }
+
+/* Falling: the scene moves each piece from here. */
+.stage[data-mode='waiting'] :is(.mark,.tool) { visibility:hidden; }
+.stage[data-mode='live'] :is(.mark,.tool) { will-change:transform; }
+.stage[data-over] { cursor:grab; }
+.stage[data-grabbing] { cursor:grabbing; }
+.stage img { transition:scale 320ms cubic-bezier(.16,1,.3,1); }
+[data-held]>img { scale:1.05; }
+.shadow { position:absolute; bottom:-9px; left:0; width:100px; height:26px; background:radial-gradient(closest-side,rgba(21,21,21,.26),transparent); opacity:0; transform-origin:50% 50%; pointer-events:none; }
+
+/* The mark turns over like a coin: the old material folds away, the next one unfolds in its place. */
+.mark img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; backface-visibility:hidden; }
+.mark img[data-state='waiting'] { visibility:hidden; transform:rotateY(-90deg) scale(.9); transition:none; }
+.mark img[data-state='leaving'] { transform:rotateY(90deg) scale(.9); visibility:hidden; transition:transform 380ms cubic-bezier(.55,0,.8,.4), visibility 0s linear 380ms; }
+.mark img[data-state='front'] { transform:none; transition:transform 1000ms cubic-bezier(.16,1,.3,1) 360ms, visibility 0s linear 360ms, scale 320ms cubic-bezier(.16,1,.3,1); }
+
+/* Still: one composed arrangement. */
+.stage[data-mode='still'] .mark { top:73%; left:50%; transform:translate(-50%,-50%); }
+.stage[data-mode='still'] .tool { top:calc(48% + var(--y) * .47); left:var(--x); transform:translate(-50%,-50%); }
+
+@media (max-width:600px) {
+  .stage { height:max(86svh,560px); }
+  .mark { width:min(38cqw,26svh); }
+  .tool { width:calc(var(--size) * min(2.1cqw,1.3svh)); }
+  .stage[data-mode='still'] .tool { top:calc(38% + var(--phone-y) * .62); left:var(--phone-x); }
+}
+@media (prefers-reduced-motion:reduce) { .stage,.stage img,.mark img[data-state] { transition:none; } }

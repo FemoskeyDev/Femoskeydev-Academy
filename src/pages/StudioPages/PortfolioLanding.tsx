@@ -8,6 +8,7 @@ import { HeroFilm } from './HeroFilm'
 import { ProcessStack } from './ProcessStack'
 import { TeamPortraits } from './TeamPortraits'
 import { ContactCta } from './ContactCta'
+import { CountUp } from './CountUp'
 import { ProjectCover } from './ProjectCover'
 import { CardMeta } from './CardMeta'
 import { projects } from '../../data/projects'
@@ -21,7 +22,6 @@ const project = (slug: string) => {
 const [ninelines, liziwaride, paymita, savecircle] = ['ninelines', 'liziwaride', 'paymita', 'savecircle'].map(project)
 import { ServicesPreview } from './ServicesPreview'
 import { HowWeWorkFloat } from './HowWeWorkFloat'
-import { siteConfig } from '../../data/siteConfig'
 
 const asset = (file: string) => `/images/portfolio/${file}`
 
@@ -90,34 +90,6 @@ const metrics = [
   { value: 5, suffix: '', label: 'Creative disciplines under one roof' },
 ]
 
-// Counts up once when it scrolls into view. Screen readers always get the final figure.
-function CountUp({ value, suffix }: { value: number; suffix: string }) {
-  const ref = useRef<HTMLSpanElement>(null)
-  const reduced = useReducedMotion()
-
-  useEffect(() => {
-    const element = ref.current
-    if (!element || reduced || !('IntersectionObserver' in window)) return
-    let frame = 0
-    element.textContent = `0${suffix}`
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return
-      observer.disconnect()
-      const start = performance.now()
-      const tick = (now: number) => {
-        const progress = Math.min((now - start) / 1400, 1)
-        element.textContent = `${Math.round(value * (1 - (1 - progress) ** 3))}${suffix}`
-        if (progress < 1) frame = requestAnimationFrame(tick)
-      }
-      frame = requestAnimationFrame(tick)
-    }, { threshold: 0.6 })
-    observer.observe(element)
-    return () => { observer.disconnect(); cancelAnimationFrame(frame); element.textContent = `${value}${suffix}` }
-  }, [reduced, suffix, value])
-
-  return <><span className={styles.srOnly}>{value}{suffix}</span><span ref={ref} aria-hidden="true">{value}{suffix}</span></>
-}
-
 export function PortfolioLanding() {
   usePageMeta()
   const teamRef = useTeamMotion()
@@ -140,7 +112,7 @@ export function PortfolioLanding() {
         <CursorCard to="/work/paymita" label="Paymita case study" tooltip="Paymita" arrow={false}><span className={styles.coverBox}><ProjectCover project={paymita} /></span><CardMeta project={paymita} /></CursorCard>
         <CursorCard to="/work/savecircle" label="SaveCircle case study" tooltip="SaveCircle" arrow={false} className={styles.widePanel}><span className={styles.coverBox}><ProjectCover project={savecircle} /></span><CardMeta project={savecircle} /></CursorCard>
       </div>
-      <Button to="/work" className={styles.workMore}>View all cases</Button>
+      <Button to="/work" className={styles.workMore}>View portfolio</Button>
     </section>
 
     <section id="services" className={`${styles.wrap} ${styles.services}`} aria-labelledby="services-title">
@@ -154,7 +126,7 @@ export function PortfolioLanding() {
         <dl className={styles.metrics}>
           {metrics.map((metric, i) => <div key={metric.label} data-team-motion={`metric-${i}`}><dt>{metric.label}</dt><dd><CountUp value={metric.value} suffix={metric.suffix} /></dd></div>)}
         </dl>
-        <Button data-team-motion="cta" href={siteConfig.bookingUrl} target="_blank" rel="noreferrer">Contact us</Button>
+        <Button data-team-motion="cta" to="/contact">Contact us</Button>
       </div>
       <div data-team-motion="portrait" className={styles.teamPortrait}><TeamPortraits /></div>
     </section>

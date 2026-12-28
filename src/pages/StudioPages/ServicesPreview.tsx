@@ -1,19 +1,13 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Arrow } from '../../components/ui/Arrow'
+import { Link } from 'react-router-dom'
+import { contactPath, services } from '../../data/services'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
-import { siteConfig } from '../../data/siteConfig'
 import styles from './ServicesPreview.module.css'
 
-const services = [
-  { name: 'Product Design', image: 'product-design', tint: '#fffacf', summary: 'Research, UX flows and interfaces for apps and dashboards.', includes: ['Research', 'UX flows', 'UI design', 'Prototyping', 'Design systems'] },
-  { name: 'Development', image: 'development', tint: '#c8fdce', summary: 'Websites and apps built from the designs, ready to ship.', includes: ['Websites', 'Web apps', 'Mobile apps', 'CMS'] },
-  { name: 'Branding & Identity', image: 'branding', tint: '#ffd5bf', summary: 'Logos, type and colour that hold up everywhere.', includes: ['Logo', 'Visual identity', 'Guidelines'] },
-  { name: 'Graphic Design', image: 'graphic-design', tint: '#dfe7ff', summary: 'Campaigns, social posts and print that stay on brand.', includes: ['Social', 'Campaigns', 'Print'] },
-  { name: 'Motion & Animation', image: 'motion', tint: '#e5dfef', summary: 'Product films, launch reels and micro-interactions.', includes: ['Product films', 'Launch reels', 'Micro-interactions'] },
-]
-
 /** A big-type index of services. On a mouse, the hovered row fills and a small card with that service's
- *  illustration trails the cursor; touch screens get the list on its own. Every row books a call. */
+ *  illustration trails the cursor; touch screens get the list on its own. Every row opens the contact form
+ *  with that service chosen. */
 export function ServicesPreview() {
   const [active, setActive] = useState<number | null>(null)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -47,12 +41,12 @@ export function ServicesPreview() {
       {services.map((service, index) => <li key={service.image} data-active={index === active || undefined} style={{ '--tint': service.tint } as CSSProperties} onPointerEnter={event => {
         if (event.pointerType === 'mouse') setActive(index)
       }}>
-        <a href={siteConfig.bookingUrl} target="_blank" rel="noreferrer" aria-label={`${service.name}: ${service.includes.join(', ')}. Book a call (opens in a new tab)`}>
+        <Link to={contactPath(service.name)} aria-label={`${service.name}: ${service.includes.join(', ')}. Contact us`}>
           <span className={styles.number} aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
           <span className={styles.name}>{service.name}</span>
           <span className={styles.includes} aria-hidden="true">{service.includes.map(item => <span key={item}>{item}</span>)}</span>
           <span className={styles.arrow}><Arrow weight="semibold" /></span>
-        </a>
+        </Link>
       </li>)}
     </ul>
     <div ref={cardRef} className={styles.card} data-visible={active !== null || undefined} aria-hidden="true">

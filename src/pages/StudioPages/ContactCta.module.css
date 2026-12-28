@@ -6,9 +6,11 @@
 .copy>h2 { margin:0; font-size:clamp(48px,5.4vw,76px); line-height:1.04; font-weight:500; letter-spacing:-.045em; color:#fff; }
 .copy>.lead { margin:0; font-size:28px; line-height:1.2; font-weight:500; letter-spacing:-.04em; color:#a5a3a9; }
 .copy>.note { display:flex; align-items:center; gap:14px; margin:0; font-size:18px; line-height:1.4; color:#cfcfcf; letter-spacing:-.01em; }
+.copy>.note a { color:#fff; text-decoration:underline; text-underline-offset:4px; text-decoration-color:rgba(255,255,255,.4); transition:text-decoration-color 200ms ease; }
+.copy>.note a:hover { text-decoration-color:#fff; }
 .dot { flex:none; width:12px; height:12px; border-radius:50%; background:#B8F7C4; box-shadow:0 0 0 6px rgba(184,247,196,.14); }
 
-/* The form's place: one big brand-green card that books a call. */
+/* One big brand-green card that books a call. */
 .book {
   position:relative; display:grid; grid-template-rows:auto 1fr auto auto; min-height:260px; padding:32px;
   border-radius:28px; background:#B8F7C4; color:#151515; text-decoration:none; overflow:hidden;
