@@ -19,7 +19,7 @@
 .figures dd { margin:clamp(4px,.8vw,12px) 0 0 -.05em; font-size:clamp(76px,17vw,240px); line-height:.86; font-weight:500; letter-spacing:-.06em; font-variant-numeric:lining-nums; }
 
 .team { padding-bottom:var(--section-space); }
-.featured { padding-block:var(--section-space); }
+.featured { padding-bottom:var(--section-space); }
 .featuredHead { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:clamp(24px,3.4vw,48px); }
 .page .featuredHead h2 { margin:0; font-size:clamp(32px,4.45vw,64px); line-height:1; }
 .featuredHead a { flex:none; white-space:nowrap; }

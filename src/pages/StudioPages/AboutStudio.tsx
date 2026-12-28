@@ -3,7 +3,6 @@ import { Button } from '../../components/ui/Button'
 import { RevealOnScroll } from '../../components/ui/RevealOnScroll'
 import { projects } from '../../data/projects'
 import { usePageMeta } from '../../hooks/usePageMeta'
-import { BigIdea } from './BigIdea'
 import { CardMeta } from './CardMeta'
 import { ContactCta } from './ContactCta'
 import { CountUp } from './CountUp'
@@ -47,8 +46,6 @@ export function AboutStudio() {
       </dl>
       <div className={styles.wrap}><TeamSwitcher /></div>
     </section>
-
-    <BigIdea />
 
     <section className={styles.featured} aria-labelledby="featured-title">
       <div className={`${styles.wrap} ${styles.featuredHead}`}><h2 id="featured-title">Featured work.</h2><Button to="/work">View all</Button></div>
