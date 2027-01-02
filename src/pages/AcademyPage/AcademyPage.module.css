@@ -29,7 +29,7 @@
 .hero .crew { position:absolute; bottom:calc(var(--sink) * var(--u) * -1); left:50%; translate:-50% 0; }
 .hero>:global(.button) { z-index:1; }
 /* The crew melts into the page below it instead of ending in a straight cut. */
-.hero::after { content:''; position:absolute; inset:auto 0 0; height:calc(120 * var(--u)); background:linear-gradient(var(--bg-clear),var(--bg-half) 45%,var(--bg)); pointer-events:none; }
+.hero::after { content:''; position:absolute; inset:auto 0 -1px; height:calc(120 * var(--u)); background:linear-gradient(var(--bg-clear),var(--bg-half) 45%,var(--bg)); pointer-events:none; }
 
 .why { height:300vh; background:#0e0e0e; }
 .whyScreen { position:sticky; top:0; display:grid; place-items:center; height:100vh; height:100lvh; padding:calc(var(--header-height) + 20px) var(--page-margin) 40px; box-sizing:border-box; background:var(--bg); color:#fff; overflow:clip; --gradient:linear-gradient(90deg,#5BF09A,#5B8CFF 50%,#FF9E6E); }
@@ -216,13 +216,15 @@
 }
 @media (max-width:700px) {
   .page { --page-margin:20px; --u:min(calc(100vw / 390),1.5px); }
-  .hero { --stage-height:304; --sink:0; padding:40px 20px calc(266 * var(--u)); }
-  .hero h1 { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; column-gap:.16em; font-size:min(14.2vw,74px); line-height:1.02; white-space:nowrap; }
+  /* Drawn for a 390 by 660 screen, which is what a phone really shows once its browser's own bars are there. The words
+     and the crew share one scale, so a smaller or shorter phone gets the same picture, only smaller. */
+  .hero { --u:clamp(.74px,min(calc(100vw / 390),calc(100svh / 660)),1.5px); --stage-height:304; --sink:6; padding:calc(24 * var(--u)) 20px calc(300 * var(--u)); }
+  .hero h1 { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; column-gap:.16em; font-size:calc(46 * var(--u)); line-height:.96; white-space:nowrap; }
   /* Three lines on a phone: the face moves to the end, after "creative". */
   .hero h1>.second { display:contents; }
   .hero h1 .colour { flex-basis:100%; margin-bottom:-.2em; }
   .face { order:2; width:1.06em; height:.97em; margin:0; }
-  .hero p { max-width:330px; margin:14px 0 20px; font-size:17px; }
+  .hero p { max-width:none; margin:calc(14 * var(--u)) -6px calc(18 * var(--u)); font-size:max(14.5px,calc(15.5 * var(--u))); line-height:1.4; }
   .section h2 { line-height:1.04; }
   .whyWords { font-size:min(9vw,52px); line-height:1.15; }
   .community h2 { font-size:min(13.8vw,64px); }
