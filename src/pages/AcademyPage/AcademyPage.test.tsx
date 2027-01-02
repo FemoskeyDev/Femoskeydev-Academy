@@ -43,7 +43,7 @@ describe('Academy page', () => {
   })
   it('sends every main button to the community', async () => {
     await renderAcademy()
-    const buttons = screen.getAllByRole('link', { name: 'Join the community' })
+    const buttons = screen.getAllByRole('link', { name: /^Join the community/ })
     expect(buttons).toHaveLength(7)
     buttons.forEach(button => expect(button).toHaveAttribute('href', joinUrl))
   })

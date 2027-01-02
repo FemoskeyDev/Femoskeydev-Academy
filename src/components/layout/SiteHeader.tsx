@@ -36,7 +36,9 @@ function AcademyHeader() {
     <header className={`${styles.header} ${scrolled ? styles.scrolled : ''}`}>
       <div className={`${styles.bar} ${styles.academyBar}`}>
         <Brand label="Femoskeydev Academy home" />
-        <Button href={siteConfig.communityUrl} target="_blank" rel="noopener noreferrer">Join the community</Button>
+        <Button href={siteConfig.communityUrl} target="_blank" rel="noopener noreferrer">
+          <b className={styles.wide}>Join the community</b><b className={styles.phone}>Join us</b>
+        </Button>
       </div>
     </header>
   </>
