@@ -6,7 +6,8 @@
 .colour { padding-bottom:.2em; background:var(--gradient); -webkit-background-clip:text; background-clip:text; color:transparent; }
 .lightButton { background:#fff; color:#151515; }
 
-.hero { --stage-height:525; position:relative; display:flex; flex-direction:column; align-items:center; min-height:calc(100svh - var(--header-height)); padding:calc(32 * var(--u)) var(--page-margin) calc(432 * var(--u)); box-sizing:border-box; text-align:center; overflow:clip; }
+/* The words sit in the middle of the space above the crew, which stands a little below the edge to give them room. */
+.hero { --stage-height:525; --sink:30; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:calc(100svh - var(--header-height)); padding:calc(60 * var(--u)) var(--page-margin) calc(404 * var(--u)); box-sizing:border-box; text-align:center; overflow:clip; }
 .hero h1 { font-size:max(56px,calc(104 * var(--u))); line-height:1; }
 .hero h1>.second { display:block; }
 .hero p { max-width:650px; margin:clamp(12px,calc(18 * var(--u)),20px) 0 clamp(14px,calc(20 * var(--u)),24px); font-size:20px; line-height:1.4; color:#595959; text-wrap:balance; }
@@ -15,7 +16,7 @@
 .face>img:last-child { opacity:0; animation:blink 4.8s steps(1) infinite; }
 /* Two quick blinks close together, then a long look. */
 @keyframes blink { 0%,62%,65.5%,69%,72%,100% { opacity:0; } 62.5%,69.5% { opacity:1; } }
-.hero .crew { position:absolute; bottom:0; left:50%; translate:-50% 0; }
+.hero .crew { position:absolute; bottom:calc(var(--sink) * var(--u) * -1); left:50%; translate:-50% 0; }
 .hero>:global(.button) { z-index:1; }
 
 .why { display:grid; place-items:center; min-height:min(720px,80svh); padding:110px var(--page-margin); box-sizing:border-box; background:#0e0e0e; color:#fff; --gradient:linear-gradient(90deg,#5BF09A,#5B8CFF 50%,#FF9E6E); }
@@ -134,7 +135,7 @@
 
 /* Upright tablets: the crew stands right under the words instead of at the far bottom of the screen. */
 @media (min-width:701px) and (orientation:portrait) {
-  .hero { min-height:0; padding-top:56px; padding-bottom:calc(450 * var(--u)); }
+  .hero { min-height:0; --sink:0; padding-top:84px; padding-bottom:calc(450 * var(--u)); }
   .hero h1 { font-size:10vw; }
 }
 @media (max-width:1100px) { .community { grid-template-columns:1fr; gap:72px; } .community h2 { max-width:none; } }
@@ -180,7 +181,7 @@
 }
 @media (max-width:700px) {
   .page { --page-margin:20px; --u:min(calc(100vw / 390),1.5px); }
-  .hero { --stage-height:304; padding:26px 20px calc(266 * var(--u)); }
+  .hero { --stage-height:304; --sink:0; padding:40px 20px calc(266 * var(--u)); }
   .hero h1 { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; column-gap:.16em; font-size:min(16.4vw,84px); line-height:.97; white-space:nowrap; }
   /* Three lines on a phone: the face moves to the end, after "creative". */
   .hero h1>.second { display:contents; }
