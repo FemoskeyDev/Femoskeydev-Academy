@@ -64,7 +64,7 @@
 .help { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
 .help article { --w:min(350px,58%); position:relative; min-height:270px; padding:34px 36px; box-sizing:border-box; border-radius:36px; background:#c8fdce; overflow:clip; }
 .help article:last-child { background:#ffe9a8; }
-.help h3 { font-size:36px; line-height:1; }
+.help h3 { font-size:36px; line-height:1.06; }
 .help p { max-width:230px; margin:14px 0 0; font-size:18px; line-height:1.45; color:#2f4a37; }
 .help article:last-child p { color:#564a22; }
 .help img { position:absolute; right:0; bottom:0; width:var(--w); height:auto; translate:0 25%; pointer-events:none; }

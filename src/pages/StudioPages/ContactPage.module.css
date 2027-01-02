@@ -1,7 +1,7 @@
 .page { color:var(--color-ink); padding-bottom:var(--section-space); }
 .wrap { width:min(100% - 2 * var(--page-margin), var(--content-max)); margin-inline:auto; }
 .intro { padding-block:clamp(48px,8vw,110px) clamp(36px,5.6vw,85px); }
-.page .intro h1 { margin:0; font-size:clamp(50px,9vw,140px); line-height:.89; }
+.page .intro h1 { margin:0; font-size:clamp(50px,9vw,140px); line-height:.96; }
 .intro p { margin:clamp(20px,2.4vw,32px) 0 0; font-size:clamp(18px,1.6vw,23px); line-height:1.4; letter-spacing:-.015em; }
 
 .layout { display:grid; grid-template-columns:minmax(0,808fr) minmax(0,424fr); gap:16px; align-items:stretch; }

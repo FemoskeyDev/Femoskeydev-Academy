@@ -8,8 +8,8 @@
 .heroCopy { display:flex; flex-direction:column; align-items:flex-start; gap:13px; }
 .welcome { display:inline-flex; align-items:center; gap:12px; padding:8px 8px 8px 19px; border-radius:99px; background:#fff; font-size:18.4px; font-weight:700; }
 .welcome img { display:block; width:28px; height:28px; border-radius:50%; object-fit:cover; }
-.hero h1 { max-width:720px; font-size:56px; line-height:1.2; }
-.hero mark { color:inherit; background:#fffacf; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
+.hero h1 { max-width:720px; font-size:56px; line-height:1.08; }
+.hero mark { color:inherit; background:linear-gradient(#fffacf,#fffacf) 0 100%/100% 82% no-repeat; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
 .heroCopy>p { font-size:28px; color:#777; line-height:normal; }
 .heroCopy strong { font-weight:600; }
 .heroImage { position:relative; aspect-ratio:16 / 9; }
