@@ -164,6 +164,8 @@ export function headTags(path: string) {
     `<meta name="twitter:description" content="${escape(page.description)}" />`,
     `<meta name="twitter:image" content="${image}" />`,
     `<script type="application/ld+json">${structuredData(path, page, isAcademy)}</script>`,
+    // The opening loader's first picture (AcademyLoader), fetched before the script that shows it.
+    ...(isAcademy ? ['<link rel="preload" as="image" href="/images/academy/green-33-sleeping.webp" imagesrcset="/images/academy/green-33-sleeping-1x.webp 600w, /images/academy/green-33-sleeping.webp 1200w" imagesizes="(max-width: 700px) 85vw, 51vw" />'] : []),
     '<!--seo:end-->',
   ].join('\n    ')
 }

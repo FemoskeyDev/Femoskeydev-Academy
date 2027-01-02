@@ -7,6 +7,9 @@
   width:calc(var(--s) * .757); height:calc(var(--s) * .635); padding:0; border:0; border-radius:42% 42% 12% 12%; background:none; color:inherit; cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none;
   animation:rise 900ms cubic-bezier(.22,1.2,.36,1) calc(120ms + var(--order) * 80ms) backwards;
 }
+/* The opening loader's mascot flies into this spot (AcademyLoader), then this one takes over. */
+.friend[data-lead] { animation:none; }
+:global(html[data-lead-arriving]) .friend[data-lead] { visibility:hidden; }
 /* The site's opening loader covers the page (and makes it inert); the crew waits for it to leave. */
 :global([inert]) .friend { animation-play-state:paused; }
 .breath,.body { position:absolute; inset:0; transform-origin:50% 100%; pointer-events:none; }

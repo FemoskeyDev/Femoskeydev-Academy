@@ -1,0 +1,41 @@
+.loader { position:fixed; z-index:1000; inset:0; overflow:hidden; background:#0e0e0e; color:#fff; transition:background-color 600ms ease; }
+.loader:not([data-stage=asleep]) { background:#fafafa; color:#151515; }
+.loader[data-stage=leaving] { background:rgba(250,250,250,0); pointer-events:none; transition:background-color 420ms ease; }
+.content { --s:clamp(300px,min(44vh,80vw),480px); display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; }
+
+/* The picture has empty space around the body, so the words tuck up under its feet. */
+.mascot { position:relative; z-index:1; flex:none; width:var(--s); height:var(--s); margin-bottom:calc(var(--s) * -.13); transform-origin:0 0; animation:appear 700ms ease backwards; }
+.body { position:absolute; inset:0; transform-origin:50% 81%; animation:breathe 1.9s ease-in-out infinite alternate; }
+.body>img { position:absolute; inset:0; width:100%; height:100%; }
+.body>img:last-child,.loader:not([data-stage=asleep]) .body>img:first-child { opacity:0; }
+.loader:not([data-stage=asleep]) .body>img:last-child { opacity:1; }
+/* Waking up: a squash, a jump and a settle, the same jelly move as tapping the crew. */
+.loader:not([data-stage=asleep]) .body { animation:wake 760ms backwards; }
+.bubble { position:absolute; left:50%; bottom:91%; padding:12px 20px; border-radius:20px; background:#151515; color:#fff; font-size:18px; line-height:1.3; font-weight:600; letter-spacing:-.01em; text-align:center; white-space:nowrap; transform-origin:50% 120%; opacity:0; translate:-50% 0; transform:scale(.4); transition:opacity 160ms ease,transform 200ms ease; }
+.bubble::after { content:''; position:absolute; left:calc(50% - 9px); bottom:-11px; width:18px; height:12px; background:inherit; clip-path:path('M0 0H18C13 1 11 12 9 12S5 1 0 0Z'); }
+.loader[data-stage=awake] .bubble { opacity:1; transform:none; transition:opacity 200ms ease 420ms,transform 460ms cubic-bezier(.3,1.5,.5,1) 420ms; }
+
+.loading { margin:16px 0 0; font-size:18px; line-height:1.4; letter-spacing:-.01em; color:#a8a8a8; transition:opacity 200ms ease; }
+.loading>i { font-style:normal; animation:dot 1.2s ease-in-out infinite; }
+.loading>i:nth-child(2) { animation-delay:160ms; }
+.loading>i:nth-child(3) { animation-delay:320ms; }
+.loader:not([data-stage=asleep]) .loading { opacity:0; }
+
+@keyframes appear { from { opacity:0; } }
+@keyframes breathe { from { transform:scale(1.014,.986); } to { transform:scale(.99,1.016); } }
+@keyframes wake {
+  0% { transform:none; animation-timing-function:ease-out; }
+  18% { transform:scale(1.09,.87); animation-timing-function:cubic-bezier(.2,.7,.3,1); }
+  44% { transform:translateY(-9%) scale(.95,1.06); animation-timing-function:ease-in; }
+  68% { transform:scale(1.05,.95); animation-timing-function:ease-out; }
+  86% { transform:scale(.99,1.01); }
+}
+@keyframes dot { 0%,70%,100% { opacity:.25; } 35% { opacity:1; } }
+
+@media (max-width:700px) { .bubble { font-size:16px; padding:11px 18px; } .loading { font-size:16px; } }
+@media (prefers-reduced-motion:reduce) {
+  .mascot,.loader .body,.loader:not([data-stage=asleep]) .body,.loading>i { animation:none; }
+  .loader,.loader * { transition-duration:150ms !important; transition-delay:0ms !important; }
+  .bubble { transform:none; }
+  .loader[data-stage=leaving] { opacity:0; transition-property:opacity; }
+}

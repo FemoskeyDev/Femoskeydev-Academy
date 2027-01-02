@@ -49,7 +49,7 @@ export function AcademyPage() {
       <h1 id="academy-title">Become an <span className={styles.face} aria-hidden="true"><img src="/images/academy/face-open.webp" alt="" width="336" height="305" /><img src="/images/academy/face-shut.webp" alt="" width="336" height="305" /></span> <span className={styles.second}><Colour>awesome</Colour> creative</span></h1>
       <p>Learn design, code and no-code by making real things. You get mentors to guide you, online sessions to join, and 200+ creatives to grow with.</p>
       <JoinButton />
-      <MascotCrew friends={crew} label="The crew" hint={{ id: 'green', text: 'Tap us' }} className={styles.crew} />
+      <MascotCrew friends={crew} label="The crew" hint={{ id: 'green', text: 'Tap us' }} lead="green" className={styles.crew} />
     </section>
 
     <section className={styles.why} aria-label="Why we exist" data-surface-fixed>
