@@ -1,15 +1,17 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import { seoFor, site } from '../data/seo'
+import { academy, seoFor, site } from '../data/seo'
 
 /** Applies the current page's title, description, canonical URL and share tags from src/data/seo.ts. The build
- *  writes the same tags into each page's HTML; this keeps them right as people navigate inside the app. */
-export function usePageMeta() {
+ *  writes the same tags into each page's HTML; this keeps them right as people navigate inside the app.
+ *  The Academy's page passes true, as it has its own address. */
+export function usePageMeta(isAcademy = false) {
   const { pathname } = useLocation()
   useEffect(() => {
-    const page = seoFor(pathname)
-    const url = `${site.url}${pathname}`
-    const image = `${site.url}${page.image}`
+    const page = isAcademy ? academy.seo : seoFor(pathname)
+    const origin = isAcademy ? academy.url : site.url
+    const url = `${origin}${pathname}`
+    const image = `${origin}${page.image}`
     document.title = page.title
     const meta = (key: 'name' | 'property', id: string, content: string) => {
       let node = document.head.querySelector<HTMLMetaElement>(`meta[${key}="${id}"]`)
@@ -29,5 +31,5 @@ export function usePageMeta() {
     let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')
     if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.append(canonical) }
     canonical.href = url
-  }, [pathname])
+  }, [pathname, isAcademy])
 }

@@ -8,6 +8,8 @@ Founder-led studio; the owner reviews everything visually. Keep changes small an
 - `src/pages/StudioPages/` The live portfolio: homepage sections, case studies, team, How we work float
 - `src/components/layout/` Header, footer, shell. `src/components/ui/` loader, animated logo, buttons
 - `src/app/routeConfig.tsx` Routes; the `comingSoon` list hides unfinished pages
+- `src/pages/AcademyPage/` The Academy's page, shown only at academy.femoskeydev.com (`academyRoutes`, `middleware.ts`);
+  locally at http://academy.localhost:5173
 - `src/data/` Site config (`siteConfig.bookingUrl` is Cal.com, the only contact link), SEO, projects, socials
 - `public/images/portfolio/` Site images (WebP with `-1x.webp` half-size copies, see `src/lib/images.ts`) and videos
 - `showreel/` Remotion 4 project: the reel, How we work film (16:9 and 9:16), social covers

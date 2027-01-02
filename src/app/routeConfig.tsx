@@ -30,3 +30,9 @@ export const routeConfig = [{ path: '/', element: <SiteLayout/>, children: [
   }] : []),
   { path: '*', element: <NotFoundPage/> },
 ]}]
+
+/** What academy.femoskeydev.com shows (academy.localhost:5173 locally): the Academy's page, and nothing else. */
+export const academyRoutes = [{ path: '/', element: <SiteLayout academy/>, children: [
+  { index: true, lazy: page(() => import('../pages/AcademyPage/AcademyPage'), m => m.AcademyPage) },
+  { path: '*', element: <Navigate to="/" replace/> },
+]}]

@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import { site } from '../../data/seo'
 import { Button } from '../ui/Button'
 import { ComingSoon } from '../ui/ComingSoon'
 import styles from './SiteHeader.module.css'
 
-export function SiteHeader() {
+/** On the Academy's own address (`academy`) the links lead back to the studio's site, and More, which only points here, goes. */
+export function SiteHeader({ academy = false }: { academy?: boolean }) {
   const location = useLocation()
-  return <Header key={location.key} />
+  return <Header key={location.key} academy={academy} />
 }
 
-function Header() {
+function Header({ academy }: { academy: boolean }) {
   const [open, setOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
   const [scrolled, setScrolled] = useState(() => window.scrollY > 8)
@@ -56,7 +58,7 @@ function Header() {
       else { setOpen(false); toggleRef.current?.focus() }
     }}>
       <div className={`${styles.bar} ${moreOpen ? styles.expanded : ''}`}>
-        <Link to="/" className={styles.brand} aria-label="Femoskeydev home" onClick={closeMenus}>
+        <Link to="/" className={styles.brand} aria-label={academy ? 'Femoskeydev Academy home' : 'Femoskeydev home'} onClick={closeMenus}>
           <img src="/images/portfolio/2193b.svg" alt="Femoskeydev" />
         </Link>
         <button ref={toggleRef} type="button" className={styles.toggle} aria-expanded={open} aria-controls="site-navigation" onClick={() => {
@@ -64,6 +66,11 @@ function Header() {
           setMoreOpen(false)
         }} aria-label={open ? 'Close menu' : 'Open menu'}><span className={styles.burger} aria-hidden="true"><span /><span /></span></button>
         <nav id="site-navigation" aria-label="Main navigation" className={`${styles.navigation} ${open ? styles.open : ''}`}>
+          {academy ? <>
+            <a href={`${site.url}/work`}>Portfolio</a>
+            <a href={`${site.url}/about`}>About</a>
+            <Button href={`${site.url}/contact`}>Contact us</Button>
+          </> : <>
             <NavLink to="/work" onPointerEnter={() => setMoreOpen(false)} onClick={closeMenus}>Portfolio</NavLink>
             <NavLink to="/about" onPointerEnter={() => setMoreOpen(false)} onClick={closeMenus}>About</NavLink>
             <div className={styles.more} onPointerEnter={event => {
@@ -96,6 +103,7 @@ function Header() {
               </div>
             </div>
             <Button to="/contact" onClick={closeMenus} onPointerEnter={() => setMoreOpen(false)}>Contact us</Button>
+          </>}
         </nav>
       </div>
     </header>

@@ -1,0 +1,27 @@
+.footer { --u:min(calc(100vw / 1440),1.2px); --stage-height:300; --bubble:#fff; --bubble-ink:#151515; position:relative; padding-top:84px; background:#0e0e0e; color:#fff; overflow:clip; }
+.sky { position:absolute; inset:0; }
+.sky>i { position:absolute; border-radius:50%; background:#fff; opacity:.7; animation:twinkle 4s ease-in-out infinite alternate; }
+@keyframes twinkle { from { opacity:.75; } to { opacity:.2; } }
+.top { position:relative; display:grid; grid-template-columns:1fr auto; gap:48px; padding-inline:max(var(--page-margin),calc((100% - var(--content-max)) / 2)); }
+.top h2 { margin:0; font-size:clamp(64px,7.2vw,104px); line-height:1; font-weight:600; letter-spacing:var(--heading-tracking); }
+.top h2>span { padding-bottom:.18em; background:linear-gradient(90deg,#5BF09A,#5B8CFF 50%,#FF9E6E); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.top p { margin:20px 0 25px; font-size:20px; line-height:1.45; color:#a8a8a8; }
+.top nav { display:grid; grid-template-columns:repeat(4,auto); align-content:start; gap:clamp(32px,5.3vw,76px); padding-top:8px; }
+.top nav>div { display:flex; flex-direction:column; align-items:flex-start; }
+.top h3 { margin:0 0 6px; font-size:15px; line-height:1.45; font-weight:400; letter-spacing:-.01em; color:#8a8a8a; }
+.top nav :is(a,button) { min-height:38px; padding:6px 0; border:0; background:none; color:#fff; font-size:18px; line-height:26px; font-weight:500; letter-spacing:-.01em; cursor:pointer; transition:opacity 200ms ease; }
+@media (hover:hover) { .top nav :is(a,button):hover { opacity:.6; } }
+.top :focus-visible { outline-color:var(--color-primary); }
+.crew { margin:clamp(80px,9vw,140px) auto 0; }
+.legal { position:relative; display:flex; justify-content:space-between; gap:24px; margin:40px 0 0; padding:0 max(var(--page-margin),calc((100% - var(--content-max)) / 2)) 30px; font-size:15px; line-height:1.45; color:#8a8a8a; }
+
+@media (max-width:1000px) { .top { grid-template-columns:1fr; } }
+@media (max-width:700px) {
+  .footer { --u:min(calc(100vw / 390),1.5px); padding-top:80px; }
+  .top h2 { font-size:64px; }
+  .top p { margin:18px 0 19px; font-size:17px; }
+  .top nav { grid-template-columns:1fr 1fr; gap:36px 20px; padding-top:0; }
+  .crew { margin-top:72px; }
+  .legal { flex-direction:column; gap:2px; margin-top:48px; font-size:14px; }
+}
+@media (prefers-reduced-motion:reduce) { .sky>i { animation:none; } }
