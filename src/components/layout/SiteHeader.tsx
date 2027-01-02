@@ -1,18 +1,51 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import { academy as academySite } from '../../data/seo'
+import { siteConfig } from '../../data/siteConfig'
 import { Button } from '../ui/Button'
 import { ComingSoon } from '../ui/ComingSoon'
 import styles from './SiteHeader.module.css'
 
-export function SiteHeader() {
+/** The Academy's own address (`academy`) gets a bar with just the logo and the way in. */
+export function SiteHeader({ academy = false }: { academy?: boolean }) {
   const location = useLocation()
-  return <Header key={location.key} />
+  return academy ? <AcademyHeader /> : <Header key={location.key} />
+}
+
+function useScrolled() {
+  const [scrolled, setScrolled] = useState(() => window.scrollY > 8)
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+  return scrolled
+}
+
+function Brand({ label, onClick }: { label: string; onClick?: () => void }) {
+  return <Link to="/" className={styles.brand} aria-label={label} onClick={onClick}>
+    <img src="/images/portfolio/2193b.svg" alt="Femoskeydev" />
+  </Link>
+}
+
+function AcademyHeader() {
+  const scrolled = useScrolled()
+  return <>
+    <div className={styles.spacer} aria-hidden="true" />
+    <header className={`${styles.header} ${scrolled ? styles.scrolled : ''}`}>
+      <div className={`${styles.bar} ${styles.academyBar}`}>
+        <Brand label="Femoskeydev Academy home" />
+        <Button href={siteConfig.communityUrl} target="_blank" rel="noopener noreferrer">Join the community</Button>
+      </div>
+    </header>
+  </>
 }
 
 function Header() {
   const [open, setOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(() => window.scrollY > 8)
+  const scrolled = useScrolled()
   const toggleRef = useRef<HTMLButtonElement>(null)
   const moreRef = useRef<HTMLButtonElement>(null)
   const focusFirstLink = useRef(false)
@@ -26,15 +59,9 @@ function Header() {
   }
   useEffect(() => () => clearTimeout(closeTimer.current), [])
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-  useEffect(() => {
     if (!moreOpen || !focusFirstLink.current) return
     const frame = requestAnimationFrame(() => {
-      const firstLink = document.querySelector<HTMLElement>('#more-navigation [tabindex]')
+      const firstLink = document.querySelector<HTMLElement>('#more-navigation :is(a,[tabindex])')
       firstLink?.focus({ preventScroll: true })
       if (document.activeElement === firstLink) focusFirstLink.current = false
     })
@@ -56,46 +83,44 @@ function Header() {
       else { setOpen(false); toggleRef.current?.focus() }
     }}>
       <div className={`${styles.bar} ${moreOpen ? styles.expanded : ''}`}>
-        <Link to="/" className={styles.brand} aria-label="Femoskeydev home" onClick={closeMenus}>
-          <img src="/images/portfolio/2193b.svg" alt="Femoskeydev" />
-        </Link>
+        <Brand label="Femoskeydev home" onClick={closeMenus} />
         <button ref={toggleRef} type="button" className={styles.toggle} aria-expanded={open} aria-controls="site-navigation" onClick={() => {
           setOpen(value => !value)
           setMoreOpen(false)
         }} aria-label={open ? 'Close menu' : 'Open menu'}><span className={styles.burger} aria-hidden="true"><span /><span /></span></button>
         <nav id="site-navigation" aria-label="Main navigation" className={`${styles.navigation} ${open ? styles.open : ''}`}>
-            <NavLink to="/work" onPointerEnter={() => setMoreOpen(false)} onClick={closeMenus}>Portfolio</NavLink>
-            <NavLink to="/about" onPointerEnter={() => setMoreOpen(false)} onClick={closeMenus}>About</NavLink>
-            <div className={styles.more} onPointerEnter={event => {
-              if (event.pointerType === 'mouse' && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-                cancelClose()
+          <NavLink to="/work" onPointerEnter={() => setMoreOpen(false)} onClick={closeMenus}>Portfolio</NavLink>
+          <NavLink to="/about" onPointerEnter={() => setMoreOpen(false)} onClick={closeMenus}>About</NavLink>
+          <div className={styles.more} onPointerEnter={event => {
+            if (event.pointerType === 'mouse' && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+              cancelClose()
+              setMoreOpen(true)
+            }
+          }}>
+            <button ref={moreRef} className={styles.moreToggle} type="button" aria-expanded={moreOpen} aria-controls="more-navigation" onClick={() => setMoreOpen(value => !value)} onKeyDown={event => {
+              if (event.key === 'ArrowDown') {
+                event.preventDefault()
+                focusFirstLink.current = true
                 setMoreOpen(true)
+                if (moreOpen) document.querySelector<HTMLElement>('#more-navigation :is(a,[tabindex])')?.focus({ preventScroll: true })
+              }
+            }}>More<span>.</span></button>
+            <div id="more-navigation" className={`${styles.dropdown} ${moreOpen ? styles.dropdownOpen : ''}`} inert={!moreOpen} aria-hidden={!moreOpen} onTransitionEnd={event => {
+              if (event.target === event.currentTarget && moreOpen && focusFirstLink.current) {
+                document.querySelector<HTMLElement>('#more-navigation :is(a,[tabindex])')?.focus({ preventScroll: true })
+                focusFirstLink.current = false
               }
             }}>
-              <button ref={moreRef} className={styles.moreToggle} type="button" aria-expanded={moreOpen} aria-controls="more-navigation" onClick={() => setMoreOpen(value => !value)} onKeyDown={event => {
-                if (event.key === 'ArrowDown') {
-                  event.preventDefault()
-                  focusFirstLink.current = true
-                  setMoreOpen(true)
-                  if (moreOpen) document.querySelector<HTMLElement>('#more-navigation [tabindex]')?.focus({ preventScroll: true })
-                }
-              }}>More<span>.</span></button>
-              <div id="more-navigation" className={`${styles.dropdown} ${moreOpen ? styles.dropdownOpen : ''}`} inert={!moreOpen} aria-hidden={!moreOpen} onTransitionEnd={event => {
-                if (event.target === event.currentTarget && moreOpen && focusFirstLink.current) {
-                  document.querySelector<HTMLElement>('#more-navigation [tabindex]')?.focus({ preventScroll: true })
-                  focusFirstLink.current = false
-                }
-              }}>
-                <div className={styles.dropdownInner}>
-                  <div className={styles.dropdownContent}>
-                  <p>Explore Femoskeydev</p>
-                  <ComingSoon placement="above">Academy</ComingSoon>
-                  <ComingSoon placement="above">Mentorship</ComingSoon>
-                  </div>
+              <div className={styles.dropdownInner}>
+                <div className={styles.dropdownContent}>
+                <p>Explore Femoskeydev</p>
+                <a href={academySite.url}>Academy</a>
+                <ComingSoon placement="above">Mentorship</ComingSoon>
                 </div>
               </div>
             </div>
-            <Button to="/contact" onClick={closeMenus} onPointerEnter={() => setMoreOpen(false)}>Contact us</Button>
+          </div>
+          <Button to="/contact" onClick={closeMenus} onPointerEnter={() => setMoreOpen(false)}>Contact us</Button>
         </nav>
       </div>
     </header>

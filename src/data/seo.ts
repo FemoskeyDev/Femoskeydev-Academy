@@ -81,9 +81,21 @@ export const livePages: Record<string, PageSeo> = {
   },
 }
 
+/** The Academy's own address, served by this same project (middleware.ts). `file` is the HTML the build writes for it. */
+export const academy = {
+  name: 'Femoskeydev Academy',
+  url: 'https://academy.femoskeydev.com',
+  file: '/academy-home',
+  seo: {
+    title: 'Femoskeydev Academy: Become an Awesome Creative',
+    description: 'Learn design, code and no-code by making real things, with mentors to guide you, online sessions to join and 200+ creatives to grow with.',
+    image: '/images/social/academy.jpg',
+    imageAlt: 'Become an awesome creative: the Femoskeydev Academy crew.',
+  } as PageSeo,
+}
+
 /** Routes that render the Coming soon page until they launch, with the name shown on it. */
 export const comingSoonPages = [
-  ['academy', 'The Academy'],
   ['learning-paths/*', 'Learning paths'], ['learning-paths', 'Learning paths'], ['mentorship', 'Mentorship'],
   ['community', 'Community'],
 ] as const
@@ -106,7 +118,7 @@ export const comingSoonPaths = comingSoonPages.filter(([route]) => !route.includ
 
 const escape = (value: string) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
-function structuredData(path: string, page: PageSeo) {
+function structuredData(path: string, page: PageSeo, isAcademy: boolean) {
   const organization = {
     '@type': 'Organization', '@id': `${site.url}/#organization`, name: site.name, url: site.url, logo: `${site.url}${site.logo}`,
     description: studioDescription, sameAs: site.sameAs,
@@ -117,15 +129,19 @@ function structuredData(path: string, page: PageSeo) {
     '@type': 'CreativeWork', name: page.title.split(' | ')[0], description: page.description, url: `${site.url}${path}`,
     image: `${site.url}${page.image}`, creator: { '@id': `${site.url}/#organization` },
   })
+  if (isAcademy) graph.push({
+    '@type': 'WebSite', '@id': `${academy.url}/#website`, name: academy.name, url: academy.url, publisher: { '@id': `${site.url}/#organization` },
+  })
   // Escape "<" so the JSON can't close the script element.
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')
 }
 
 /** The head tags for a page, as HTML, between markers the build can find again. */
 export function headTags(path: string) {
-  const page = seoFor(path)
-  const url = `${site.url}${path === '/' ? '/' : path}`
-  const image = `${site.url}${page.image}`
+  const isAcademy = path === academy.file
+  const page = isAcademy ? academy.seo : seoFor(path)
+  const url = isAcademy ? `${academy.url}/` : `${site.url}${path}`
+  const image = `${isAcademy ? academy.url : site.url}${page.image}`
   return [
     '<!--seo:start-->',
     `<title>${escape(page.title)}</title>`,
@@ -133,7 +149,7 @@ export function headTags(path: string) {
     `<meta name="robots" content="${page.noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'}" />`,
     `<link rel="canonical" href="${url}" />`,
     `<meta property="og:type" content="${page.caseStudy ? 'article' : 'website'}" />`,
-    `<meta property="og:site_name" content="${site.name}" />`,
+    `<meta property="og:site_name" content="${isAcademy ? academy.name : site.name}" />`,
     `<meta property="og:title" content="${escape(page.title)}" />`,
     `<meta property="og:description" content="${escape(page.description)}" />`,
     `<meta property="og:url" content="${url}" />`,
@@ -146,7 +162,9 @@ export function headTags(path: string) {
     `<meta name="twitter:title" content="${escape(page.title)}" />`,
     `<meta name="twitter:description" content="${escape(page.description)}" />`,
     `<meta name="twitter:image" content="${image}" />`,
-    `<script type="application/ld+json">${structuredData(path, page)}</script>`,
+    `<script type="application/ld+json">${structuredData(path, page, isAcademy)}</script>`,
+    // The opening loader's first picture (AcademyLoader), fetched before the script that shows it.
+    ...(isAcademy ? ['<link rel="preload" as="image" href="/images/academy/green-33-sleeping.webp" imagesrcset="/images/academy/green-33-sleeping-1x.webp 600w, /images/academy/green-33-sleeping.webp 1200w" imagesizes="(max-width: 700px) 85vw, 51vw" />'] : []),
     '<!--seo:end-->',
   ].join('\n    ')
 }

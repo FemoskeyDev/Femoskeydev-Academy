@@ -1,0 +1,39 @@
+/* Mascots stand on a stage measured in the Figma frame's pixels: --u is the size of one of them on this screen. */
+.stage { position:relative; width:calc(1440 * var(--u)); height:calc(var(--stage-height) * var(--u)); }
+.friend {
+  --s:calc(var(--size) * var(--u));
+  /* The button covers the body only; the picture around it (hats, notes, shadow) spills out and can't be tapped. */
+  position:absolute; left:calc(var(--left) * var(--u) + var(--s) * .135); bottom:calc(var(--bottom) * var(--u) + var(--s) * .185);
+  width:calc(var(--s) * .757); height:calc(var(--s) * .635); padding:0; border:0; border-radius:42% 42% 12% 12%; background:none; color:inherit; cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none;
+  animation:rise 900ms cubic-bezier(.22,1.2,.36,1) calc(120ms + var(--order) * 80ms) backwards;
+}
+/* The opening loader's mascot flies into this spot (AcademyLoader), then this one takes over. */
+.friend[data-lead] { animation:none; }
+.friend:not([data-lead]) .breath { animation-name:sway; animation-duration:2.9s; }
+:global(html[data-lead-arriving]) .friend[data-lead] { visibility:hidden; }
+/* The site's opening loader covers the page (and makes it inert); the crew waits for it to leave. */
+:global([inert]) .friend { animation-play-state:paused; }
+.breath,.body { position:absolute; inset:0; transform-origin:50% 100%; pointer-events:none; }
+.breath { animation:breathe 3.6s ease-in-out calc(var(--order) * -.7s) infinite alternate; transition:translate 420ms cubic-bezier(.22,1.2,.36,1); }
+.body>img { position:absolute; left:calc(var(--s) * -.135); top:calc(var(--s) * -.18); width:var(--s); max-width:none; height:auto; }
+.body>img[data-hidden] { opacity:0; }
+@media (hover:hover) and (pointer:fine) { .friend:hover .breath { translate:0 -2.5%; } }
+
+.bubble { position:absolute; z-index:2; left:84%; top:-2%; padding:14px 20px; border-radius:18px; background:var(--bubble,#151515); color:var(--bubble-ink,#fff); font-size:20px; line-height:1.2; font-weight:600; letter-spacing:-.02em; white-space:nowrap; pointer-events:none; transform-origin:12% 120%; animation:pop 420ms cubic-bezier(.3,1.5,.5,1) backwards; }
+.bubble::after { content:''; position:absolute; left:20px; bottom:-13px; width:18px; height:14px; background:inherit; clip-path:path('M0 0H18C15 3 9 11 3 14C5 9 3 3 0 0Z'); }
+.bubble[data-side=left] { left:auto; right:78%; transform-origin:88% 120%; }
+.bubble[data-side=left]::after { left:auto; right:20px; scale:-1 1; }
+.status { position:absolute; width:1px; height:1px; margin:0; overflow:hidden; clip-path:inset(50%); }
+
+@keyframes rise { from { opacity:0; transform:translateY(45%) scale(.94); } }
+@keyframes sway { from { transform:rotate(-1.4deg) scale(1.01,.99); } to { transform:rotate(1.4deg) scale(.992,1.014); } }
+@keyframes breathe { from { transform:scale(1.008,.992); } to { transform:scale(.994,1.012); } }
+@keyframes pop { from { opacity:0; transform:scale(.4); } }
+
+@media (max-width:700px) {
+  .stage { width:calc(390 * var(--u)); }
+  .friend { --s:calc(var(--m-size) * var(--u)); left:calc(var(--m-left) * var(--u) + var(--s) * .135); bottom:calc(var(--m-bottom) * var(--u) + var(--s) * .185); }
+  .bubble { left:42%; top:auto; bottom:calc(100% - 4px); padding:11px 16px; border-radius:15px; font-size:16px; }
+  .bubble[data-side=left] { right:30%; }
+}
+@media (prefers-reduced-motion:reduce) { .friend,.breath,.bubble { animation:none; transition:none; } }

@@ -1,21 +1,21 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
+import { academy } from '../data/seo'
 import { routeConfig } from './routeConfig'
 
 function renderAt(path: string) { const router = createMemoryRouter(routeConfig, { initialEntries: [path] }); return render(<RouterProvider router={router}/>) }
 const booking = 'https://cal.com/femoskeydev'
 
 describe('Studio routes', () => {
-  it('shows Academy and Mentorship as coming soon in the dropdown, and dismisses it with Escape', () => {
+  it('links to the Academy in the dropdown, with Mentorship as coming soon, and dismisses it with Escape', () => {
     renderAt('/')
     const toggle = screen.getByRole('button', { name: /More/ })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
     fireEvent.click(toggle)
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
     const dropdown = within(toggle.closest('header')!.querySelector('#more-navigation')!)
-    expect(dropdown.queryByRole('link')).not.toBeInTheDocument()
-    expect(dropdown.getByText('Academy').closest('[aria-disabled]')).toHaveTextContent('Coming soon')
+    expect(dropdown.getByRole('link', { name: 'Academy' })).toHaveAttribute('href', academy.url)
     expect(dropdown.getByText('Mentorship').closest('[aria-disabled]')).toHaveTextContent('Coming soon')
     fireEvent.keyDown(toggle, { key: 'Escape' })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
@@ -24,7 +24,7 @@ describe('Studio routes', () => {
   it('only links to live pages from the main navigation', () => {
     renderAt('/')
     const nav = screen.getByRole('navigation', { name: 'Main navigation' })
-    expect([...nav.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual(['/work', '/about', '/contact'])
+    expect([...nav.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual(['/work', '/about', academy.url, '/contact'])
     expect(within(nav).queryByText('Services')).not.toBeInTheDocument()
   })
   it('lists the case studies on the work page, with EdgeCore marked as coming soon', async () => {
@@ -88,12 +88,11 @@ describe('Studio routes', () => {
   it('links the footer only to live pages, and shows the white logo', () => {
     renderAt('/')
     const footer = screen.getByRole('navigation', { name: 'Footer navigation' })
-    expect([...footer.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual(['/', '/work', '/about', '/contact'])
-    expect(footer.querySelectorAll('[aria-disabled]')).toHaveLength(1)
+    expect([...footer.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual(['/', '/work', '/about', academy.url, '/contact'])
+    expect(footer.querySelectorAll('[aria-disabled]')).toHaveLength(0)
     expect(within(footer.closest('footer')!).getByRole('link', { name: 'Femoskeydev home' }).querySelector('img')).toHaveAttribute('src', '/images/portfolio/logo-white.svg')
   })
   it.each([
-    ['/academy', 'The Academy'],
     ['/mentorship', 'Mentorship'], ['/learning-paths/interfaces', 'Learning paths'],
   ])('shows %s as coming soon', (path, title) => {
     renderAt(path)

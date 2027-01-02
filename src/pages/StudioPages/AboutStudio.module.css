@@ -2,7 +2,7 @@
 .page { margin-top:calc(-1 * var(--header-height)); color:var(--color-ink); overflow:clip; }
 .wrap { width:min(100% - 2 * var(--page-margin), var(--content-max)); margin-inline:auto; }
 .intro { padding-top:calc(var(--header-height) + clamp(36px,4.4vw,64px)); }
-.page .intro h1 { margin:0; font-size:clamp(50px,9vw,140px); line-height:.89; }
+.page .intro h1 { margin:0; font-size:clamp(50px,9vw,140px); line-height:.96; }
 
 .story { display:grid; grid-template-columns:1fr 1fr; gap:clamp(20px,4vw,56px); padding-top:clamp(56px,7vw,104px); }
 .story p { margin:0; max-width:46ch; font-size:clamp(18px,1.6vw,23px); line-height:1.42; letter-spacing:-.015em; text-wrap:pretty; }

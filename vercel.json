@@ -1,3 +1,12 @@
 {
+  "redirects": [
+    { "source": "/academy", "destination": "https://academy.femoskeydev.com/", "permanent": false },
+    {
+      "source": "/:page(work|about|contact)/:rest*",
+      "has": [{ "type": "host", "value": "academy.femoskeydev.com" }],
+      "destination": "https://femoskeydev.com/:page/:rest*",
+      "permanent": false
+    }
+  ],
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
 }

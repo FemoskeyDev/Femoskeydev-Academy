@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path'
 import { promisify } from 'node:util'
 import react from '@vitejs/plugin-react'
 import type { Plugin } from 'vite'
-import { comingSoonPaths, headTags, livePages, site } from './src/data/seo'
+import { academy, comingSoonPaths, headTags, livePages, site } from './src/data/seo'
 
 const execFileAsync = promisify(execFile)
 
@@ -66,7 +66,7 @@ function seoPages(): Plugin {
     transformIndexHtml(html) { return html.replace('<!--seo-->', headTags('/')) },
     async writeBundle() {
       const html = await readFile(join(outDir, 'index.html'), 'utf8')
-      for (const path of [...Object.keys(livePages), ...comingSoonPaths].filter(path => path !== '/')) {
+      for (const path of [...Object.keys(livePages), ...comingSoonPaths, academy.file].filter(path => path !== '/')) {
         await mkdir(join(outDir, path), { recursive: true })
         await writeFile(join(outDir, path, 'index.html'), html.replace(/<!--seo:start-->[\s\S]*<!--seo:end-->/, headTags(path)))
       }
