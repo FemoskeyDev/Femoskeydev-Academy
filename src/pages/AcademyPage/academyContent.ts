@@ -1,10 +1,9 @@
 import { siteConfig } from '../../data/siteConfig'
-import { socialLinks } from '../../data/socialLinks'
 
 const image = (name: string) => `/images/academy/${name}.webp`
 
-/** The WhatsApp invite once it's set in siteConfig; until then the Instagram profile, whose bio holds the link. */
-export const joinUrl = siteConfig.communityUrl || socialLinks.find(link => link.label === 'Instagram')!.href
+/** The community's WhatsApp invite. */
+export const joinUrl = siteConfig.communityUrl
 
 export type Path = {
   id: string
@@ -12,6 +11,7 @@ export type Path = {
   field: string
   summary: string
   mascot: string
+  move?: string
   colour: string
   opening: string
   story: string
@@ -38,7 +38,7 @@ export const paths: Path[] = [
     forYou: 'You save beautiful posters and wonder how they were made.',
   },
   {
-    id: 'codes', name: 'Codes', field: 'Development', colour: '#d3dfff', mascot: image('blue-42-coder'),
+    id: 'codes', name: 'Codes', field: 'Development', colour: '#d3dfff', mascot: image('blue-42-coder'), move: 'nod',
     summary: 'Learn to code from the first line, then turn your ideas into things that work.',
     opening: 'It all starts with one line.',
     story: 'Code is how an idea becomes something people can use. Here you start from the very first line, then build up to things that really work.',
@@ -46,7 +46,7 @@ export const paths: Path[] = [
     forYou: 'You like solving puzzles and seeing things come alive.',
   },
   {
-    id: 'no-code', name: 'No-code', field: 'Visual building tools', colour: '#ffe9a8', mascot: image('yellow-25-big-idea'),
+    id: 'no-code', name: 'No-code', field: 'Visual building tools', colour: '#ffe9a8', mascot: image('yellow-25-big-idea'), move: 'bounce',
     summary: 'Build real websites with visual tools. No code needed.',
     opening: 'Build a real website without writing code.',
     story: 'No-code tools let you put a website together piece by piece and watch it take shape. Here you learn to go from an idea to a site people can visit.',
@@ -56,9 +56,9 @@ export const paths: Path[] = [
 ]
 
 export const steps = [
-  { title: 'Learn the basics', text: 'Start with the ideas, tools and habits every creative needs.', mascot: image('green-21-nerdy') },
-  { title: 'Build real projects', text: 'Use what you learn on work you would be proud to show.', mascot: image('green-45-full-of-ideas') },
-  { title: 'Grow with people', text: 'Get feedback, find your confidence and take the next step.', mascot: image('green-49-winner') },
+  { title: 'Learn the basics', text: 'Start with the ideas, tools and habits every creative needs.', mascot: image('green-21-nerdy'), move: undefined },
+  { title: 'Build real projects', text: 'Use what you learn on work you would be proud to show.', mascot: image('green-45-full-of-ideas'), move: 'wonder' },
+  { title: 'Grow with people', text: 'Get feedback, find your confidence and take the next step.', mascot: image('green-49-winner'), move: 'bounce' },
 ]
 
 export const chat = [
@@ -74,7 +74,7 @@ export const questions = [
   { question: 'Who is the Academy for?', answer: 'Anyone who wants to create. Some people are starting from zero, and others want to get better at what they already do.' },
   { question: 'Which path should I choose?', answer: 'Start with the one that excites you most. You can always try another.' },
   { question: 'How does mentorship work?', answer: 'You talk to someone who has done it before. They give you honest feedback on your work and help you see what to do next.' },
-  { question: 'How do I join the community?', answer: siteConfig.communityUrl ? 'Tap “Join the community” and say hi. It’s a WhatsApp group.' : 'It’s a WhatsApp group. Tap “Join the community” to go to our Instagram, where the link is in the bio.' },
+  { question: 'How do I join the community?', answer: 'Tap “Join the community” and say hi. It’s a WhatsApp group.' },
 ]
 
 /** Where a mascot stands: its picture's size, left edge and bottom edge, in the units of the stage it's on. */

@@ -96,7 +96,6 @@ export const academy = {
 
 /** Routes that render the Coming soon page until they launch, with the name shown on it. */
 export const comingSoonPages = [
-  ['academy', 'The Academy'],
   ['learning-paths/*', 'Learning paths'], ['learning-paths', 'Learning paths'], ['mentorship', 'Mentorship'],
   ['community', 'Community'],
 ] as const

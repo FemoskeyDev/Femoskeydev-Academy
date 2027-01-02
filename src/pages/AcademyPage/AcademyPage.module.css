@@ -18,17 +18,22 @@
 @keyframes blink { 0%,62%,65.5%,69%,72%,100% { opacity:0; } 62.5%,69.5% { opacity:1; } }
 .hero .crew { position:absolute; bottom:calc(var(--sink) * var(--u) * -1); left:50%; translate:-50% 0; }
 .hero>:global(.button) { z-index:1; }
+/* The crew melts into the white below it instead of ending in a straight cut. */
+.hero::after { content:''; position:absolute; inset:auto 0 0; height:calc(120 * var(--u)); background:linear-gradient(#fafafa00,#fafafa66 45%,#fafafa); pointer-events:none; }
 
-.why { display:grid; place-items:center; min-height:min(720px,80svh); padding:110px var(--page-margin); box-sizing:border-box; background:#0e0e0e; color:#fff; --gradient:linear-gradient(90deg,#5BF09A,#5B8CFF 50%,#FF9E6E); }
-.why .lines { opacity:1; transform:none; }
-.why p { margin:0; font-size:clamp(35px,6.1vw,88px); line-height:1.07; font-weight:600; letter-spacing:var(--heading-tracking); text-align:center; }
-.why p>span { display:block; text-wrap:balance; opacity:0; transform:translateY(.4em); transition:opacity 700ms ease,transform 900ms cubic-bezier(.22,1,.36,1); }
-.why p>span:first-child { color:#7d7d7d; }
-.why p>span:nth-child(2) { transition-delay:180ms; }
-.why p>span:nth-child(3) { transition-delay:360ms; }
-.why p>span:nth-child(4) { transition-delay:540ms; }
-.why:has(:global(.is-visible)) p>span { opacity:1; transform:none; }
-.why img { width:auto; height:.86em; margin:0 .08em; vertical-align:-.13em; }
+.why { height:300vh; background:#0e0e0e; }
+.whyScreen { position:sticky; top:0; display:grid; place-items:center; height:100vh; height:100lvh; padding:calc(var(--header-height) + 20px) var(--page-margin) 40px; box-sizing:border-box; background:#fafafa; color:#fff; overflow:clip; --gradient:linear-gradient(90deg,#5BF09A,#5B8CFF 50%,#FF9E6E); }
+/* Twice the screen's height: a soft climb from clear to black, then solid black. Scrolling slides it up over the white. */
+.night { position:absolute; inset:0 0 auto; height:200%; background:linear-gradient(#0e0e0e00,#0e0e0e0a 8%,#0e0e0e2e 16%,#0e0e0e75 25%,#0e0e0ec2 34%,#0e0e0ef2 43%,#0e0e0e 50%); will-change:transform; }
+.whyWords { position:relative; margin:0; font-size:clamp(35px,6.1vw,88px); line-height:1.07; font-weight:600; letter-spacing:var(--heading-tracking) !important; text-align:center; }
+.whyWords>span { display:block; text-wrap:balance; }
+.whyWords>span:first-child { color:#7d7d7d; }
+.whyWords i { font-style:normal; }
+.whyWords img { width:auto; height:.86em; margin:0 .08em; vertical-align:-.13em; }
+.why[data-still] { height:auto; }
+.why[data-still] .whyScreen { position:relative; background:#0e0e0e; }
+.why[data-still] .night { display:none; }
+.srOnly { position:absolute; width:1px; height:1px; margin:0; overflow:hidden; clip-path:inset(50%); }
 
 .section { padding:140px max(var(--page-margin),calc((100% - var(--content-max)) / 2)); scroll-margin-top:-60px; }
 .white { background:#fff; }
@@ -103,8 +108,8 @@
 .photo { position:relative; }
 .photo>i { position:absolute; inset:0; border-radius:48px; background:#d3dfff; rotate:3deg; translate:10px 12px; }
 .photo>img:last-child { position:relative; display:block; width:100%; height:auto; border-radius:48px; }
-.photo>.peek { position:absolute; right:3%; bottom:calc(100% - 177px); width:65%; height:auto; transition:transform 900ms cubic-bezier(.3,1.3,.4,1) 500ms; }
-.photo:global(.reveal):not(:global(.is-visible))>.peek { transform:translateY(30%); }
+.photo>.peek { position:absolute; right:3%; bottom:calc(100% - 177px); width:65%; height:auto; transition:translate 900ms cubic-bezier(.3,1.3,.4,1) 500ms; }
+.photo:global(.reveal):not(:global(.is-visible))>.peek { translate:0 30%; }
 .founder h2 { font-size:clamp(50px,5vw,72px); max-width:6.8em; }
 .founder div>p { max-width:540px; margin:18px 0 0; font-size:20px; line-height:1.45; color:var(--grey); }
 .founder h2+p { margin-top:32px !important; }
@@ -112,7 +117,8 @@
 
 .questions { display:grid; grid-template-columns:1fr minmax(0,684px); grid-template-rows:auto 1fr; gap:32px 48px; }
 .questions h2 { font-size:clamp(56px,5.83vw,84px); }
-.questions>img { grid-area:2/1; align-self:end; width:min(100%,440px); height:auto; margin:0 0 -60px -22px; }
+.confused { grid-area:2/1; align-self:end; width:min(100%,440px); height:auto; margin:0 0 -60px -22px; }
+.confused>img { display:block; width:100%; height:auto; }
 .faq { grid-area:1/2/3/3; display:grid; gap:14px; align-content:start; min-height:580px; }
 .question { border-radius:28px; background:#f5f5f5; transition:background 300ms ease; }
 .question[data-open] { background:#eaf9ef; }
@@ -132,6 +138,25 @@
 .ready>div { width:760px; max-width:none; height:510px; margin-top:-110px; pointer-events:none; }
 .ready>div>img { display:block; width:100%; height:auto; }
 .ready>:global(.button) { z-index:1; }
+
+/* What the mascots do on their own. These use transform, so they add to the translate that places each picture. */
+[data-mascot] { transform-origin:50% 88%; }
+[data-move=nod] { animation:nod 1.5s ease-in-out infinite alternate; }
+[data-move=groove] { animation:groove 1.9s ease-in-out infinite; }
+[data-move=bounce] { animation:bounce 3.4s ease-in-out infinite; }
+[data-move=wonder] { animation:wonder 5.2s ease-in-out infinite; }
+[data-move=peek] { animation:peek 5.6s ease-in-out infinite; }
+/* In the pop-up, once the card has finished growing. */
+[data-move=sheet] { animation:nod 2.2s ease-in-out 900ms infinite alternate; }
+[data-move=fly] { animation:fly 3.2s ease-in-out infinite alternate; }
+.chat li:nth-child(even) [data-move=nod] { animation-delay:-.9s; }
+.chat li:nth-child(3n) [data-move=nod] { animation-duration:1.9s; }
+@keyframes nod { from { transform:rotate(-1deg); } to { transform:translateY(1.6%) rotate(1.6deg) scale(1.012,.985); } }
+@keyframes groove { 0%,100% { transform:rotate(-2.4deg); } 25%,75% { transform:translateY(1.2%) scale(1.015,.98); } 50% { transform:rotate(2.4deg); } }
+@keyframes bounce { 0%,58%,100% { transform:none; } 64% { transform:scale(1.04,.95); } 73% { transform:translateY(-4.5%) scale(.98,1.03); } 82% { transform:scale(1.03,.97); } 90% { transform:scale(.995,1.006); } }
+@keyframes wonder { 0%,12%,100% { transform:rotate(0); } 24%,44% { transform:rotate(-4deg); } 62%,84% { transform:rotate(4deg); } }
+@keyframes peek { 0%,40%,100% { transform:none; } 52%,64% { transform:translateY(9%) rotate(-1.5deg); } 76%,88% { transform:translateY(-3%) rotate(2deg); } }
+@keyframes fly { from { transform:translateY(1%) rotate(-1.2deg); } to { transform:translateY(-3%) rotate(1.2deg); } }
 
 /* Upright tablets: the crew stands right under the words instead of at the far bottom of the screen. */
 @media (min-width:701px) and (orientation:portrait) {
@@ -170,7 +195,7 @@
   .founder div>p { margin-top:14px; font-size:17px; }
   .founder h2+p { margin-top:20px !important; }
   .questions { display:flex; flex-direction:column; gap:40px; padding-bottom:40px; }
-  .questions>img { order:3; align-self:center; width:300px; margin:-32px 0 0; }
+  .confused { order:3; align-self:center; width:300px; margin:-32px 0 0; }
   .faq { gap:10px; min-height:0; }
   .question,.question button { border-radius:24px; }
   .question h3 { font-size:18px; }
@@ -188,9 +213,8 @@
   .hero h1 .colour { flex-basis:100%; margin-bottom:-.2em; }
   .face { order:2; width:1.06em; height:.97em; margin:0; }
   .hero p { max-width:330px; margin:14px 0 20px; font-size:17px; }
-  .why { min-height:500px; padding-block:88px; }
-  .why p { font-size:min(9vw,52px); line-height:1.2; }
-  .why p>span:first-child { line-height:1.02; margin-bottom:.2em; }
+  .whyWords { font-size:min(9vw,52px); line-height:1.2; }
+  .whyWords>span:first-child { line-height:1.02; margin-bottom:.2em; }
   .community h2 { font-size:min(13.8vw,64px); }
   .community { gap:54px; }
   .community>div>p { margin:18px 0 20px; font-size:17px; }
@@ -213,6 +237,6 @@
   .ready>div { width:490px; height:377px; margin-top:-40px; }
 }
 @media (prefers-reduced-motion:reduce) {
-  .face>img:last-child,.chat li { animation:none !important; }
-  .path,.path>img,.plus,.why p>span,.answer,.question i::before,.question i::after,.peek { transition:none !important; }
+  .face>img:last-child,.chat li,[data-move] { animation:none !important; }
+  .path,.path>img,.plus,.answer,.question i::before,.question i::after,.peek { transition:none !important; }
 }

@@ -2,9 +2,11 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { responsive } from '../../lib/images'
 import type { Friend } from './academyContent'
+import { hop } from './hop'
+import { playTouch } from './sounds'
 import styles from './MascotCrew.module.css'
 
-/** How long a tapped mascot keeps its new face before settling back. */
+/** How long a mascot keeps its new face before settling back. */
 const REACTION_MS = 2400
 
 const spot = ({ desktop, mobile }: Friend) => ({
@@ -12,7 +14,7 @@ const spot = ({ desktop, mobile }: Friend) => ({
   '--m-size': mobile[0], '--m-left': mobile[1], '--m-bottom': mobile[2],
 }) as CSSProperties
 
-/** A group of mascots that react when tapped. `hint` is the speech bubble one of them shows until the first tap. */
+/** A group of mascots that react when tapped, or when a mouse passes over them. `hint` is the speech bubble one of them shows until the first tap. */
 export function MascotCrew({ friends, label, hint, className = '', lazy = false, lead }: {
   friends: Friend[]; label: string; hint: { id: string; text: string }; className?: string; lazy?: boolean
   /** The one the opening loader hands over to, so it's already standing there when the others arrive. */
@@ -30,15 +32,7 @@ export function MascotCrew({ friends, label, hint, className = '', lazy = false,
     setAwake(friend.id)
     timer.current = window.setTimeout(() => setAwake(null), REACTION_MS)
     if (reduced) return
-    // A soft squash, a hop and a settle, like pressing something made of jelly.
-    target.querySelector('[data-body]')?.animate?.([
-      { transform: 'none', easing: 'ease-out' },
-      { transform: 'scale(1.07,.9)', offset: .16, easing: 'cubic-bezier(.2,.7,.3,1)' },
-      { transform: 'translateY(-5%) scale(.96,1.05)', offset: .42, easing: 'ease-in' },
-      { transform: 'scale(1.04,.96)', offset: .66, easing: 'ease-out' },
-      { transform: 'scale(.99,1.01)', offset: .84 },
-      { transform: 'none' },
-    ], { duration: 720 })
+    hop(target.querySelector('[data-body]'))
   }
 
   return <div className={`${styles.stage} ${className}`} role="group" aria-label={label}>
@@ -48,7 +42,8 @@ export function MascotCrew({ friends, label, hint, className = '', lazy = false,
       const image = (src: string, hidden: boolean) => <img {...responsive(src, 1200, `(max-width: 700px) ${Math.round(friend.mobile[0] / 3.9)}vw, ${Math.round(friend.desktop[0] / 14.4)}vw`)}
         alt="" width="1200" height="1200" draggable={false} loading={lazy ? 'lazy' : undefined} data-hidden={hidden || undefined} />
       return <button key={friend.id} type="button" className={styles.friend} data-lead={friend.id === lead || undefined} style={{ ...spot(friend), '--order': index } as CSSProperties}
-        aria-label={`Say hi to ${friend.name}`} onClick={event => react(friend, event.currentTarget)}>
+        aria-label={`Say hi to ${friend.name}`} onClick={event => { playTouch(friend.id); react(friend, event.currentTarget) }}
+        onPointerEnter={event => { if (event.pointerType === 'mouse') react(friend, event.currentTarget) }}>
         <span className={styles.breath}><span className={styles.body} data-body>{image(friend.face, active)}{image(friend.reaction, !active)}</span></span>
         {says && <span key={says} className={styles.bubble} data-side={friend.side}>{says}</span>}
       </button>

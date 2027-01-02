@@ -18,7 +18,7 @@ const onScreen = (card: HTMLElement | null) => {
 
 /** A path's story, opened the way the App Store opens its Today cards: the card itself grows into the sheet, its
  *  words and mascot moving to their new places, and shrinks back into the page when closed. */
-export function PathSheet({ path, card, onClose }: { path: Path; card: HTMLElement | null; onClose: () => void }) {
+export function PathSheet({ path, card, onClose, onClosing }: { path: Path; card: HTMLElement | null; onClose: () => void; onClosing?: () => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const scrimRef = useRef<HTMLDivElement>(null)
   const sheetRef = useRef<HTMLDivElement>(null)
@@ -32,7 +32,7 @@ export function PathSheet({ path, card, onClose }: { path: Path; card: HTMLEleme
     const sheet = sheetRef.current
     if (!sheet?.animate) return
     // Anything still playing would throw off the measurements below.
-    dialogRef.current?.getAnimations?.({ subtree: true }).forEach(animation => animation.cancel())
+    dialogRef.current?.getAnimations?.({ subtree: true }).forEach(animation => { if (!(animation instanceof CSSAnimation)) animation.cancel() })
     const options: KeyframeAnimationOptions = { duration: direction === 'open' ? OPEN_MS : CLOSE_MS, easing: EASE, fill: 'both' }
     const run = (node: Element | null | undefined, from: Keyframe, to: Keyframe, extra: KeyframeAnimationOptions = {}) => {
       if (!node) return
@@ -79,6 +79,7 @@ export function PathSheet({ path, card, onClose }: { path: Path; card: HTMLEleme
   const close = () => {
     if (closing.current) return
     closing.current = true
+    onClosing?.()
     play('close')
     // A timer rather than the animation's own end: browsers pause animations in background tabs.
     window.setTimeout(() => { dialogRef.current?.close?.(); onClose() }, !sheetRef.current?.animate ? 0 : reduced ? 260 : CLOSE_MS)
@@ -94,7 +95,7 @@ export function PathSheet({ path, card, onClose }: { path: Path; card: HTMLEleme
       <header className={styles.top}>
         <p data-part="field">{path.field}</p>
         <h2 id="path-sheet-title" data-part="name">{path.name}</h2>
-        <img data-part="mascot" {...responsive(path.mascot, 1200, '(max-width: 700px) 370px, 450px')} alt="" width="1200" height="1200" />
+        <img data-part="mascot" data-mascot data-move="sheet" {...responsive(path.mascot, 1200, '(max-width: 700px) 370px, 450px')} alt="" width="1200" height="1200" />
       </header>
       <div ref={storyRef} className={styles.story}>
         <p className={styles.opening}><strong>{path.opening}</strong> {path.story}</p>

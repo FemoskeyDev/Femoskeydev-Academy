@@ -29,9 +29,14 @@ describe('Academy page', () => {
     await renderAcademy()
     expect(document.title).toBe('Femoskeydev Academy: Become an Awesome Creative')
     expect(document.head.querySelector('link[rel="canonical"]')).toHaveAttribute('href', 'https://academy.femoskeydev.com/')
-    const nav = screen.getByRole('navigation', { name: 'Main navigation' })
-    expect([...nav.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual(['work', 'about', 'contact'].map(path => `https://femoskeydev.com/${path}`))
-    expect(within(nav).queryByText('Coming soon')).not.toBeInTheDocument()
+    const nav = screen.getByRole('navigation', { name: 'Footer navigation' })
+    const links = [...nav.querySelectorAll('a')].map(a => a.getAttribute('href'))
+    expect(links).toEqual(expect.arrayContaining(['work', 'about', 'contact'].map(path => `https://femoskeydev.com/${path}`)))
+  })
+  it('keeps the header to the logo and the join button', async () => {
+    await renderAcademy()
+    const header = screen.getAllByRole('banner')[0]
+    expect([...header.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual(['/', joinUrl])
   })
   it('shows the Academy for any other path at its address', async () => {
     await renderAcademy('/somewhere-else')
@@ -39,7 +44,7 @@ describe('Academy page', () => {
   it('sends every main button to the community', async () => {
     await renderAcademy()
     const buttons = screen.getAllByRole('link', { name: 'Join the community' })
-    expect(buttons).toHaveLength(6)
+    expect(buttons).toHaveLength(7)
     buttons.forEach(button => expect(button).toHaveAttribute('href', joinUrl))
   })
   it('lets you tap the crew and hear back, and shows one answer at a time', async () => {

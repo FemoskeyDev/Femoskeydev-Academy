@@ -13,7 +13,7 @@ export const siteConfig = {
   bookingUrl: 'https://cal.com/femoskeydev',
   studioContactUrl: '',
   contactUrl: '',
-  communityUrl: '',
+  communityUrl: 'https://chat.whatsapp.com/CDMz665fkKyHeYriKkhqit',
   logo: '/logo.svg',
   portrait: '/images/femoskeydev-portrait-hero.png',
 } as const

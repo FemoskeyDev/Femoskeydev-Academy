@@ -9,6 +9,7 @@
 }
 /* The opening loader's mascot flies into this spot (AcademyLoader), then this one takes over. */
 .friend[data-lead] { animation:none; }
+.friend:not([data-lead]) .breath { animation-name:sway; animation-duration:2.9s; }
 :global(html[data-lead-arriving]) .friend[data-lead] { visibility:hidden; }
 /* The site's opening loader covers the page (and makes it inert); the crew waits for it to leave. */
 :global([inert]) .friend { animation-play-state:paused; }
@@ -25,6 +26,7 @@
 .status { position:absolute; width:1px; height:1px; margin:0; overflow:hidden; clip-path:inset(50%); }
 
 @keyframes rise { from { opacity:0; transform:translateY(45%) scale(.94); } }
+@keyframes sway { from { transform:rotate(-1.4deg) scale(1.01,.99); } to { transform:rotate(1.4deg) scale(.992,1.014); } }
 @keyframes breathe { from { transform:scale(1.008,.992); } to { transform:scale(.994,1.012); } }
 @keyframes pop { from { opacity:0; transform:scale(.4); } }
 
