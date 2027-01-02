@@ -1,4 +1,5 @@
 import { site } from '../../data/seo'
+import { ThemeSwitch } from '../../features/theme/ThemeSwitch'
 import { socialLinks } from '../../data/socialLinks'
 import { paths, sleepers } from './academyContent'
 import { JoinButton } from './JoinButton'
@@ -16,7 +17,7 @@ export function AcademyFooter({ onOpenPath }: { onOpenPath: (id: string, from: H
       <div>
         <h2>The crew<br />is <span>asleep</span></h2>
         <p>The community isn’t. Come and say hi.</p>
-        <JoinButton light />
+        <div className={styles.actions}><JoinButton light /><ThemeSwitch onDark /></div>
       </div>
       <nav aria-label="Footer navigation">
         <div><h3>Learn</h3>{paths.map(path => <button key={path.id} type="button" aria-haspopup="dialog" onClick={event => onOpenPath(path.id, event.currentTarget)}>{path.name}</button>)}</div>

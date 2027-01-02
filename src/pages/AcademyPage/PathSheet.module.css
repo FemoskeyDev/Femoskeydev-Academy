@@ -1,31 +1,32 @@
-.dialog { position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none; margin:0; padding:56px 24px; box-sizing:border-box; border:0; background:transparent; color:var(--color-ink); overflow:hidden auto; overscroll-behavior:contain; }
+.dialog { position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none; margin:0; padding:56px 24px; box-sizing:border-box; border:0; background:transparent; color:var(--color-ink); overflow:hidden auto; overscroll-behavior:contain; --colour:var(--day); }
+:global(html[data-theme=dark]) .dialog { --colour:var(--night); }
 .dialog::backdrop { background:transparent; }
 .scrim { position:fixed; inset:0; background:rgba(14,14,14,.45); -webkit-backdrop-filter:blur(24px); backdrop-filter:blur(24px); }
-.sheet { position:relative; width:min(100%,760px); margin:0 auto; border-radius:40px; background:#fff; overflow:clip; will-change:transform,clip-path; }
+.sheet { position:relative; width:min(100%,760px); margin:0 auto; border-radius:40px; background:var(--band); overflow:clip; will-change:transform,clip-path; }
 
 /* Stays in the corner while the story scrolls. */
 .closeRow { position:sticky; top:0; z-index:2; display:flex; justify-content:flex-end; height:0; padding-right:24px; }
-.close { display:grid; place-items:center; flex:none; width:48px; height:48px; margin-top:24px; padding:0; border:0; border-radius:50%; background:#151515; cursor:pointer; transition:scale 240ms cubic-bezier(.22,1,.36,1); }
-.close path { fill:none; stroke:#fff; stroke-width:2; stroke-linecap:round; }
+.close { display:grid; place-items:center; flex:none; width:48px; height:48px; margin-top:24px; padding:0; border:0; border-radius:50%; background:var(--color-ink); cursor:pointer; transition:scale 240ms cubic-bezier(.22,1,.36,1); }
+.close path { fill:none; stroke:var(--band); stroke-width:2; stroke-linecap:round; }
 .close:active { scale:.92; }
 @media (hover:hover) { .close:hover { scale:1.06; } }
 
 .top { position:relative; height:440px; padding:44px 56px 0; box-sizing:border-box; background:var(--colour); overflow:clip; }
 .top [data-part] { transform-origin:0 0; }
-.top p { width:fit-content; margin:0; font-size:18px; line-height:1.45; color:#3a3a3a; }
+.top p { width:fit-content; margin:0; font-size:18px; line-height:1.45; color:var(--soft); }
 .top h2 { width:fit-content; margin:6px 0 0; font-size:76px; line-height:1.04; font-weight:600; letter-spacing:var(--heading-tracking); }
 .top img { position:absolute; right:1px; bottom:-111px; width:450px; height:auto; pointer-events:none; }
 
 .story { display:grid; gap:40px; padding:52px 56px 56px; }
-.opening { margin:0; font-size:24px; line-height:1.48; font-weight:500; letter-spacing:-.01em; color:#6b6b6b; text-wrap:pretty; }
+.opening { margin:0; font-size:24px; line-height:1.48; font-weight:500; letter-spacing:-.01em; color:var(--muted); text-wrap:pretty; }
 .opening strong { font-weight:500; color:var(--color-ink); }
 .story h3 { margin:0; font-size:34px; line-height:1.04; font-weight:600; letter-spacing:var(--heading-tracking); }
 .story ul { display:grid; gap:18px; margin:20px 0 0; padding:0; list-style:none; font-size:20px; line-height:1.4; text-wrap:pretty; }
 .story li { display:flex; align-items:center; gap:14px; }
 .story li svg { flex:none; box-sizing:border-box; width:32px; height:32px; padding:6px; border-radius:50%; background:var(--colour); }
-.story li path { fill:none; stroke:#151515; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.story li path { fill:none; stroke:var(--color-ink); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 .forYou { margin:0; padding:30px 32px; border-radius:28px; background:var(--colour); font-size:30px; line-height:1.08; font-weight:600; letter-spacing:var(--heading-tracking); text-wrap:balance; }
-.forYou span { display:block; margin-bottom:8px; font-size:17px; line-height:1.48; font-weight:400; letter-spacing:-.01em; color:#3a3a3a; }
+.forYou span { display:block; margin-bottom:8px; font-size:17px; line-height:1.48; font-weight:400; letter-spacing:-.01em; color:var(--soft); }
 
 @media (max-width:700px) {
   .dialog { padding:0; }

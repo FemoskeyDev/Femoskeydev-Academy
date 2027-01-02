@@ -1,10 +1,10 @@
-import { useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
+import { useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { RevealOnScroll } from '../../components/ui/RevealOnScroll'
 import { usePageMeta } from '../../hooks/usePageMeta'
 import { responsive } from '../../lib/images'
 import { AcademyFooter } from './AcademyFooter'
-import { chat, crew, paths, questions, steps } from './academyContent'
+import { chat, crew, paths, questions, steps, tint } from './academyContent'
 import { hop } from './hop'
 import { JoinButton } from './JoinButton'
 import { MascotCrew } from './MascotCrew'
@@ -14,7 +14,6 @@ import { WhyStatement } from './WhyStatement'
 import styles from './AcademyPage.module.css'
 
 const Colour = ({ children }: { children: ReactNode }) => <span className={styles.colour}>{children}</span>
-const colour = (value: string) => ({ '--colour': value }) as CSSProperties
 
 /** `move` is what a mascot does on its own (the moves are in AcademyPage.module.css). Without one it stands still until it's hovered. */
 function Picture({ src, sizes, className, move }: { src: string; sizes: string; className?: string; move?: string }) {
@@ -79,7 +78,7 @@ export function AcademyPage() {
 
     <section id="paths" className={styles.section} aria-labelledby="paths-title" data-surface-fixed>
       <div className={styles.head}><h2 id="paths-title">Pick your <Colour>path</Colour></h2><p>Four ways in, and a friend to guide you through each one. Start with the one that excites you. You can always try another.</p></div>
-      <div className={styles.paths}>{paths.map(item => <article key={item.id} data-hop className={styles.path} style={colour(item.colour)} data-open={openPath === item.id || undefined} ref={node => { if (node) cards.current.set(item.id, node); else cards.current.delete(item.id) }}>
+      <div className={styles.paths}>{paths.map(item => <article key={item.id} data-hop className={styles.path} style={tint(item.colour)} data-open={openPath === item.id || undefined} ref={node => { if (node) cards.current.set(item.id, node); else cards.current.delete(item.id) }}>
         <p data-part="field">{item.field}</p>
         <h3 data-part="name">{item.name}</h3>
         <p className={styles.summary}>{item.summary}</p>
@@ -111,7 +110,7 @@ export function AcademyPage() {
         <JoinButton light />
         <p className={styles.count}><strong>200+</strong><span>creatives in our WhatsApp group</span></p>
       </div>
-      <RevealOnScroll className={styles.chat}><ul aria-label="The crew chatting">{chat.map(message => <li key={message.text} data-hop style={colour(message.colour)}><span><Picture move="nod" src={message.mascot} sizes="118px" /></span><p>{message.text}</p></li>)}</ul></RevealOnScroll>
+      <RevealOnScroll className={styles.chat}><ul aria-label="The crew chatting">{chat.map(message => <li key={message.text} data-hop style={tint(message.colour)}><span><Picture move="nod" src={message.mascot} sizes="118px" /></span><p>{message.text}</p></li>)}</ul></RevealOnScroll>
     </section>
 
     <section className={`${styles.section} ${styles.founder}`} aria-labelledby="founder-title" data-surface-fixed>

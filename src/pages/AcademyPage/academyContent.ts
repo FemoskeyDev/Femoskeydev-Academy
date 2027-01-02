@@ -1,9 +1,14 @@
+import type { CSSProperties } from 'react'
 import { siteConfig } from '../../data/siteConfig'
 
 const image = (name: string) => `/images/academy/${name}.webp`
 
 /** The community's WhatsApp invite. */
 export const joinUrl = siteConfig.communityUrl
+
+/** Each card colour, and the deep version it turns into in the dark look. */
+const night: Record<string, string> = { '#e3d6fa': '#2b2342', '#ffdcc7': '#3b251a', '#d3dfff': '#1c2848', '#ffe9a8': '#3f2d0a', '#c8fdce': '#12301f' }
+export const tint = (colour: string) => ({ '--day': colour, '--night': night[colour] }) as CSSProperties
 
 export type Path = {
   id: string

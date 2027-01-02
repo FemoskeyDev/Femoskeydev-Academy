@@ -6,6 +6,7 @@
 .top h2 { margin:0; font-size:clamp(64px,7.2vw,104px); line-height:1; font-weight:600; letter-spacing:var(--heading-tracking); }
 .top h2>span { padding-bottom:.18em; background:linear-gradient(90deg,#5BF09A,#5B8CFF 50%,#FF9E6E); -webkit-background-clip:text; background-clip:text; color:transparent; }
 .top p { margin:20px 0 25px; font-size:20px; line-height:1.45; color:#a8a8a8; }
+.actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
 .top nav { display:grid; grid-template-columns:repeat(4,auto); align-content:start; gap:clamp(32px,5.3vw,76px); padding-top:8px; }
 .top nav>div { display:flex; flex-direction:column; align-items:flex-start; }
 .top h3 { margin:0 0 6px; font-size:15px; line-height:1.45; font-weight:400; letter-spacing:-.01em; color:#8a8a8a; }

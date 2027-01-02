@@ -29,6 +29,9 @@
 .brand img { display: block; width: 176px; height: auto; }
 /* The Academy's bar keeps its button on phones too. */
 .academyBar>:global(.button) { flex-shrink: 0; white-space: nowrap; }
+.academyBar { gap: 12px; }
+.theme { margin-left: auto; }
+:global(html[data-theme=dark]) .academyBar { background: rgba(26,26,26,.94); box-shadow: 0 4px 20px rgba(0,0,0,.3), inset 0 0 0 1px rgba(255,255,255,.08); }
 .academyBar b { font-weight: inherit; }
 .phone { display: none; }
 .navigation { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 400; }
@@ -86,10 +89,10 @@
   .brand img { width: 164px; }
   .academyBar { padding-right: 8px; }
 }
-/* Phones: only the logo's mark (the left end of the same file) and a short button. */
+/* Phones: only the logo's mark (the left end of the same file) and a short button. The switch is in the footer. */
 @media (max-width: 700px) {
   .academyBar .brand img { width: 34px; height: 34px; object-fit: cover; object-position: left; }
-  .wide { display: none; }
+  .academyBar .theme,.wide { display: none; }
   .phone { display: inline; }
 }
 @media (max-width: 900px) {

@@ -1,7 +1,7 @@
-import { useLayoutEffect, useRef, type CSSProperties } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { responsive } from '../../lib/images'
-import type { Path } from './academyContent'
+import { tint, type Path } from './academyContent'
 import { JoinButton } from './JoinButton'
 import styles from './PathSheet.module.css'
 
@@ -85,7 +85,7 @@ export function PathSheet({ path, card, onClose, onClosing }: { path: Path; card
     window.setTimeout(() => { dialogRef.current?.close?.(); onClose() }, !sheetRef.current?.animate ? 0 : reduced ? 260 : CLOSE_MS)
   }
 
-  return <dialog ref={dialogRef} className={styles.dialog} aria-labelledby="path-sheet-title" style={{ '--colour': path.colour } as CSSProperties}
+  return <dialog ref={dialogRef} className={styles.dialog} aria-labelledby="path-sheet-title" style={tint(path.colour)}
     onCancel={event => { event.preventDefault(); close() }} onClick={event => { if (event.target === event.currentTarget) close() }}>
     <div ref={scrimRef} className={styles.scrim} onClick={close} />
     <div ref={sheetRef} className={styles.sheet}>
