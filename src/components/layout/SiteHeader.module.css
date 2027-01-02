@@ -27,8 +27,13 @@
 }
 .brand { display: flex; flex-shrink: 0; align-items: center; min-height: 44px; }
 .brand img { display: block; width: 176px; height: auto; }
-/* The Academy's bar keeps its button on phones too, where the logo and button share the width. */
+/* The Academy's bar keeps its button on phones too. */
 .academyBar>:global(.button) { flex-shrink: 0; white-space: nowrap; }
+.academyBar { gap: 12px; }
+.theme { margin-left: auto; }
+:global(html[data-theme=dark]) .academyBar { background: rgba(26,26,26,.94); box-shadow: 0 4px 20px rgba(0,0,0,.3), inset 0 0 0 1px rgba(255,255,255,.08); }
+.academyBar b { font-weight: inherit; }
+.phone { display: none; }
 .navigation { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 400; }
 .navigation>:is(a:not(:global(.button)),[aria-disabled]),.moreToggle { display: flex; align-items: center; min-height: 44px; padding: 0 12px; white-space: nowrap; transition: opacity 180ms ease; }
 .navigation>a:not(:global(.button)):hover,.moreToggle:hover,.more a:hover { opacity: .56; }
@@ -82,14 +87,13 @@
 @media (max-width: 900px) {
   .header { padding: 12px 16px 0; }
   .brand img { width: 164px; }
-  .academyBar { gap: 12px; padding-right: 8px; }
-  .academyBar .brand { flex-shrink: 1; min-width: 0; }
-  .academyBar .brand img { width: min(164px, calc(100vw - 222px)); }
+  .academyBar { padding-right: 8px; }
 }
-/* Phones: the button drops its arrow so the logo has room to breathe. */
-@media (max-width: 480px) {
-  .header .academyBar>:global(.button) { min-height: 44px; padding-inline: 15px; font-size: 13px; }
-  .header .academyBar>:global(.button)>span { display: none; }
+/* Phones: only the logo's mark (the left end of the same file) and a short button. The switch is in the footer. */
+@media (max-width: 700px) {
+  .academyBar .brand img { width: 34px; height: 34px; object-fit: cover; object-position: left; }
+  .academyBar .theme,.wide { display: none; }
+  .phone { display: inline; }
 }
 @media (max-width: 900px) {
   .toggle { display: grid; }

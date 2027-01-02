@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { academy as academySite } from '../../data/seo'
 import { siteConfig } from '../../data/siteConfig'
+import { useIsDark } from '../../features/theme/theme'
+import { ThemeSwitch } from '../../features/theme/ThemeSwitch'
 import { Button } from '../ui/Button'
 import { ComingSoon } from '../ui/ComingSoon'
 import styles from './SiteHeader.module.css'
 
-/** The Academy's own address (`academy`) gets a bar with just the logo and the way in. */
+/** The Academy's own address (`academy`) gets a bar with just the logo, the light and dark switch and the way in. */
 export function SiteHeader({ academy = false }: { academy?: boolean }) {
   const location = useLocation()
   return academy ? <AcademyHeader /> : <Header key={location.key} />
@@ -23,20 +25,24 @@ function useScrolled() {
   return scrolled
 }
 
-function Brand({ label, onClick }: { label: string; onClick?: () => void }) {
+function Brand({ label, onClick, light = false }: { label: string; onClick?: () => void; light?: boolean }) {
   return <Link to="/" className={styles.brand} aria-label={label} onClick={onClick}>
-    <img src="/images/portfolio/2193b.svg" alt="Femoskeydev" />
+    <img src={`/images/portfolio/${light ? 'logo-white' : '2193b'}.svg`} alt="Femoskeydev" />
   </Link>
 }
 
 function AcademyHeader() {
   const scrolled = useScrolled()
+  const dark = useIsDark()
   return <>
     <div className={styles.spacer} aria-hidden="true" />
     <header className={`${styles.header} ${scrolled ? styles.scrolled : ''}`}>
       <div className={`${styles.bar} ${styles.academyBar}`}>
-        <Brand label="Femoskeydev Academy home" />
-        <Button href={siteConfig.communityUrl} target="_blank" rel="noopener noreferrer">Join the community</Button>
+        <Brand label="Femoskeydev Academy home" light={dark} />
+        <ThemeSwitch className={styles.theme} />
+        <Button href={siteConfig.communityUrl} target="_blank" rel="noopener noreferrer">
+          <b className={styles.wide}>Join the community</b><b className={styles.phone}>Join us</b>
+        </Button>
       </div>
     </header>
   </>
