@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { responsive } from '../../lib/images'
 import styles from './AcademyLoader.module.css'
@@ -10,6 +10,7 @@ const AWAKE = responsive('/images/academy/green-11-excited.webp', 1200, SIZES)
 const MAX_WAIT_MS = 6000
 const FLIGHT_MS = 900
 const SEEN = 'academy-welcomed'
+const WELCOME = ['Hi! Welcome to', 'Femoskeydev Academy'], WELCOME_BACK = ['Hi again!']
 
 const pause = (ms: number) => new Promise<void>(resolve => window.setTimeout(resolve, ms))
 /** Resolves when the picture can be shown; a picture that fails never holds the page back. */
@@ -21,6 +22,17 @@ const load = ({ src, srcSet, sizes }: { src: string; srcSet?: string; sizes?: st
   return image.decode?.().catch(() => undefined) ?? Promise.resolve()
 }
 const welcomedBefore = () => { try { return sessionStorage.getItem(SEEN) === '1' } catch { return false } }
+
+/** A chat bubble that shows typing dots, then types its lines. Every letter is laid out from the start, so the bubble never changes size. */
+function Bubble({ lines, dots }: { lines: string[]; dots: boolean }) {
+  return <div className={styles.bubble} data-dots={dots || undefined}>
+    {dots && <span className={styles.dots}><i /><i /><i /></span>}
+    {lines.map((line, row) => {
+      const before = lines.slice(0, row).join('').length
+      return <p key={line}>{[...line].map((letter, i) => <span key={i} style={{ '--i': before + i } as CSSProperties}>{letter}</span>)}</p>
+    })}
+  </div>
+}
 
 /** The Academy's opening: the green mascot sleeps in the dark until the page is ready, wakes up, says hi, then hops
  *  into its own place in the hero. Later loads in the same visit get a short "Hi again!". */
@@ -68,8 +80,8 @@ export function AcademyLoader({ onReveal, onDismiss }: { onReveal: () => void; o
       setStage('awake')
       root.classList.remove('app-starting')
       try { sessionStorage.setItem(SEEN, '1') } catch { /* Private windows may refuse; they just get the full welcome again. */ }
-      // Long enough to read the bubble.
-      await pause(again ? 900 : 2400)
+      // The bubble types its words (timed in the stylesheet), then holds about two seconds to be read.
+      await pause(again ? 2300 : 4600)
       if (!active) return
       fly()
       setStage('leaving')
@@ -88,7 +100,7 @@ export function AcademyLoader({ onReveal, onDismiss }: { onReveal: () => void; o
           <img {...ASLEEP} alt="" width="1200" height="1200" />
           <img {...AWAKE} alt="" width="1200" height="1200" />
         </div>
-        <span className={styles.bubble}>{again ? 'Hi again!' : <>Hi! Welcome to<br />Femoskeydev Academy</>}</span>
+        <Bubble lines={again ? WELCOME_BACK : WELCOME} dots={!again} />
       </div>
       <p className={styles.loading}>Loading<i>.</i><i>.</i><i>.</i></p>
     </div>

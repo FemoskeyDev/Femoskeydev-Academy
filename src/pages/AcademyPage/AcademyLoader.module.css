@@ -11,9 +11,20 @@
 .loader:not([data-stage=asleep]) .body>img:last-child { opacity:1; }
 /* Waking up: a squash, a jump and a settle, the same jelly move as tapping the crew. */
 .loader:not([data-stage=asleep]) .body { animation:wake 760ms backwards; }
-.bubble { position:absolute; left:50%; bottom:91%; padding:12px 20px; border-radius:20px; background:#151515; color:#fff; font-size:18px; line-height:1.3; font-weight:600; letter-spacing:-.01em; text-align:center; white-space:nowrap; transform-origin:50% 120%; opacity:0; translate:-50% 0; transform:scale(.4); transition:opacity 160ms ease,transform 200ms ease; }
+.bubble { position:absolute; left:50%; bottom:91%; padding:12px 20px; border-radius:20px; background:#151515; color:#fff; font-size:20px; line-height:1.3; font-weight:600; letter-spacing:-.01em; white-space:nowrap; transform-origin:50% 120%; opacity:0; translate:-50% 0; transform:scale(.4); transition:opacity 160ms ease,transform 200ms ease; }
 .bubble::after { content:''; position:absolute; left:calc(50% - 9px); bottom:-11px; width:18px; height:12px; background:inherit; clip-path:path('M0 0H18C13 1 11 12 9 12S5 1 0 0Z'); }
 .loader[data-stage=awake] .bubble { opacity:1; transform:none; transition:opacity 200ms ease 420ms,transform 460ms cubic-bezier(.3,1.5,.5,1) 420ms; }
+/* The words wait for the bubble, and on a first visit for the typing dots too. */
+.bubble { --start:620ms; }
+.bubble[data-dots] { --start:1300ms; }
+.bubble p { margin:0; }
+.bubble p>span { color:transparent; }
+.loader:not([data-stage=asleep]) .bubble p>span { animation:type 1ms linear calc(var(--start) + var(--i) * 38ms) forwards; }
+.dots { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:6px; }
+.dots>i { width:8px; height:8px; border-radius:50%; background:#fff; animation:dot 900ms ease-in-out infinite; }
+.dots>i:nth-child(2) { animation-delay:140ms; }
+.dots>i:nth-child(3) { animation-delay:280ms; }
+.loader:not([data-stage=asleep]) .dots { opacity:0; transition:opacity 120ms linear 1180ms; }
 
 .loading { margin:16px 0 0; font-size:18px; line-height:1.4; letter-spacing:-.01em; color:#a8a8a8; transition:opacity 200ms ease; }
 .loading>i { font-style:normal; animation:dot 1.2s ease-in-out infinite; }
@@ -30,12 +41,15 @@
   68% { transform:scale(1.05,.95); animation-timing-function:ease-out; }
   86% { transform:scale(.99,1.01); }
 }
+@keyframes type { to { color:#fff; } }
 @keyframes dot { 0%,70%,100% { opacity:.25; } 35% { opacity:1; } }
 
-@media (max-width:700px) { .bubble { font-size:16px; padding:11px 18px; } .loading { font-size:16px; } }
+@media (max-width:700px) { .bubble { font-size:17px; padding:11px 18px; } .loading { font-size:16px; } }
 @media (prefers-reduced-motion:reduce) {
   .mascot,.loader .body,.loader:not([data-stage=asleep]) .body,.loading>i { animation:none; }
   .loader,.loader * { transition-duration:150ms !important; transition-delay:0ms !important; }
   .bubble { transform:none; }
+  .dots { display:none; }
+  .loader:not([data-stage=asleep]) .bubble p>span { animation:none; color:#fff; }
   .loader[data-stage=leaving] { opacity:0; transition-property:opacity; }
 }
